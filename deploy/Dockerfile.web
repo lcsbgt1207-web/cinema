@@ -19,6 +19,9 @@ RUN cd /usr/share/nginx/html \
  && ! grep -rlE "onrender[.]com|railway[.]app" .
 
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+# nginx tourne sans droits root : la conf doit rester lisible, quels que soient les droits du fichier
+# sur le disque (un umask restrictif au moment du git pull les copiait tels quels dans l'image).
+RUN chmod 644 /etc/nginx/conf.d/default.conf
 
 USER 101
 EXPOSE 8080
