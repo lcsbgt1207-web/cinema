@@ -31,6 +31,10 @@ jobs:
       - name: Build et lancement des deux conteneurs
         run: |
           touch .env.docker
+          docker network create omen-apps
+          # Faux cinepro-api : répond "stub" sur les trois routes de séances, pour tester le relais nginx.
+          docker run -d --name cinepro-api --network omen-apps python:3.12-alpine \
+            sh -c 'mkdir /s && cd /s && for f in search-cinema seances seances-auto; do echo stub > "$f"; done && exec python -m http.server 8080'
           docker compose up -d --build
 
       - name: Test de fumée
@@ -44,7 +48,14 @@ jobs:
           curl -fsS -o /dev/null http://127.0.0.1:8081/
           code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/api/imdb-debug)
           [ "$code" = "404" ] || { echo "La route de debug devrait renvoyer 404, reçu $code"; exit 1; }
+          for route in search-cinema seances seances-auto; do
+            body=$(curl -fsS "http://127.0.0.1:8081/$route?id=1")
+            [[ "$body" == "stub" ]] || { echo "/$route n'est pas relayé vers cinepro-api (reçu : $body)"; exit 1; }
+          done
 
       - name: Arrêt
         if: always()
-        run: docker compose down -v
+        run: |
+          docker compose down -v
+          docker rm -f cinepro-api || true
+          docker network rm omen-apps || true
