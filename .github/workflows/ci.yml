@@ -25,7 +25,7 @@ jobs:
       - name: Dépendances et syntaxe du backend
         working-directory: backend
         run: |
-          npm ci
+          npm ci --ignore-scripts
           node --check server.js
 
       - name: Build et lancement des deux conteneurs

@@ -32,7 +32,7 @@ services:
       - backend
     # Écoute seulement en local sur omen : l'accès se fait via `tailscale serve`.
     ports:
-      - "127.0.0.1:8081:80"
+      - "127.0.0.1:8081:8080"
     security_opt:
       - no-new-privileges:true
 

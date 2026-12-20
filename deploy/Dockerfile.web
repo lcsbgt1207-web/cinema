@@ -1,4 +1,7 @@
-FROM nginx:1.27-alpine
+# Image nginx qui tourne sans droits root (écoute sur le port 8080 du conteneur).
+FROM nginxinc/nginx-unprivileged:1.27-alpine
+
+USER root
 
 # Pages et ressources statiques uniquement (pas le backend, pas update.sh, pas les audits).
 COPY *.html /usr/share/nginx/html/
@@ -12,4 +15,6 @@ RUN sed -i "s|BACKEND_PROD_URL: 'https://cinepro-api-yal8.onrender.com'|BACKEND_
  && grep -q "BACKEND_PROD_URL: ''" /usr/share/nginx/html/js/config.js
 
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
-EXPOSE 80
+
+USER 101
+EXPOSE 8080

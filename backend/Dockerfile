@@ -4,7 +4,7 @@ ENV NODE_ENV=production PORT=3000
 WORKDIR /app
 
 COPY backend/package*.json ./
-RUN npm ci --omit=dev
+RUN npm ci --omit=dev --ignore-scripts
 
 COPY backend/ ./
 
