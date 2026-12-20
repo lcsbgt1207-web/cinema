@@ -33,8 +33,16 @@ services:
     # Écoute seulement en local sur omen : l'accès se fait via `tailscale serve`.
     ports:
       - "127.0.0.1:8081:8080"
+    # omen-apps : réseau partagé avec cinepro-api (créé par son docker-compose, à lancer en premier).
+    networks:
+      - default
+      - omen-apps
     security_opt:
       - no-new-privileges:true
 
 volumes:
   cinema-data:
+
+networks:
+  omen-apps:
+    external: true
