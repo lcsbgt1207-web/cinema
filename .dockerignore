@@ -5,4 +5,3 @@ backend/.env
 *.zip
 cinema-updates
 audit-*.txt
-update.sh

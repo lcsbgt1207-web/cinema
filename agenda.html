@@ -482,14 +482,14 @@
     const mon = getMonday(weekOffset);
     res.innerHTML = matches.map(f => {
       const todayH = f.jours[activeDayIdx]||[];
-      const otherDays = Object.entries(f.jours).filter(([d])=>parseInt(d)!==activeDayIdx&&(f.jours[parseInt(d)]||[]).length>0);
+      const otherDays = Object.entries(f.jours).filter(([d])=>Number.parseInt(d)!==activeDayIdx&&(f.jours[Number.parseInt(d)]||[]).length>0);
       const hasToday = todayH.length>0;
       const badge = hasToday ? `<span class="avail-today">Disponible aujourd'hui</span>` : `<span class="avail-other">Autre(s) jour(s)</span>`;
       const todaySection = hasToday
         ? `<div class="result-section-label">Séances ce jour</div><div class="result-horaires">${todayH.map(h=>{const done=isAdded(activeDayIdx,f.id,h);return`<button class="h-btn ${done?'done':''}" onclick="addToDay(${activeDayIdx},${f.id},'${h}',this)" ${done?'disabled':''}>${h}${done?' ✓':''}</button>`;}).join('')}</div>`
         : `<div style="padding:4px 16px 10px;font-size:12px;color:var(--gray-400);">Pas de séance ce jour dans votre secteur.</div>`;
       const otherSection = otherDays.length
-        ? `<div class="result-section-label">Ajouter un autre jour</div><div class="other-days">${otherDays.map(([di,horaires])=>{const idx=parseInt(di);const date=new Date(mon);date.setDate(mon.getDate()+idx);return`<div class="other-day-row"><span class="other-day-label"><i class="ti ti-calendar"></i>${DAYS_FR[idx]} ${date.getDate()}</span><div class="other-day-horaires">${(f.jours[idx]||[]).map(h=>{const done=isAdded(idx,f.id,h);return`<button class="h-btn-sm ${done?'done':''}" onclick="addToDay(${idx},${f.id},'${h}',this)" ${done?'disabled':''}>${h}${done?' ✓':''}</button>`;}).join('')}</div></div>`;}).join('')}</div>` : '';
+        ? `<div class="result-section-label">Ajouter un autre jour</div><div class="other-days">${otherDays.map(([di,horaires])=>{const idx=Number.parseInt(di);const date=new Date(mon);date.setDate(mon.getDate()+idx);return`<div class="other-day-row"><span class="other-day-label"><i class="ti ti-calendar"></i>${DAYS_FR[idx]} ${date.getDate()}</span><div class="other-day-horaires">${(f.jours[idx]||[]).map(h=>{const done=isAdded(idx,f.id,h);return`<button class="h-btn-sm ${done?'done':''}" onclick="addToDay(${idx},${f.id},'${h}',this)" ${done?'disabled':''}>${h}${done?' ✓':''}</button>`;}).join('')}</div></div>`;}).join('')}</div>` : '';
       return `<div class="result-film"><div class="result-film-head"><div class="result-film-info"><div class="result-film-name">${f.titre}</div><div class="result-film-meta">${f.genre} · ${f.duree} · ${f.cinemas[0]?.nom||''}</div></div>${badge}</div>${todaySection}${otherSection}</div>`;
     }).join('');
   }

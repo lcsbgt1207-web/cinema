@@ -307,8 +307,8 @@
   const params      = new URLSearchParams(window.location.search);
   let searchQuery   = params.get('q') || '';
   let searchMode    = params.get('mode') || 'lieu';
-  let initialLat    = parseFloat(params.get('lat'));
-  let initialLng    = parseFloat(params.get('lng'));
+  let initialLat    = Number.parseFloat(params.get('lat'));
+  let initialLng    = Number.parseFloat(params.get('lng'));
   let mapsReady     = false;
   let currentRadius = Number(params.get('radius') || params.get('rayon') || 15) * 1000; // 15km par défaut
   let activeSearchId = 0;
