@@ -1,0 +1,40 @@
+# Lancement sur omen :  docker compose up -d --build
+# Variables du backend : copier backend/.env.example vers .env.docker (non versionné) et le remplir.
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: cinema-backend:local
+    container_name: cinema-backend
+    restart: unless-stopped
+    env_file: .env.docker
+    volumes:
+      - cinema-data:/app/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+    image: cinema-web:local
+    container_name: cinema-web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    # Écoute seulement en local sur omen : l'accès se fait via `tailscale serve`.
+    ports:
+      - "127.0.0.1:8081:8080"
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  cinema-data:

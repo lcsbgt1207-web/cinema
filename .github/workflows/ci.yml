@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "20"
+
+      - name: Dépendances et syntaxe du backend
+        working-directory: backend
+        run: |
+          npm ci --ignore-scripts
+          node --check server.js
+
+      - name: Build et lancement des deux conteneurs
+        run: |
+          touch .env.docker
+          docker compose up -d --build
+
+      - name: Test de fumée
+        run: |
+          for i in $(seq 1 40); do
+            curl -fsS -o /dev/null http://127.0.0.1:8081/api/films-letterboxd && ok=1 && break
+            sleep 2
+          done
+          docker compose ps
+          [ "${ok:-0}" = "1" ] || { docker compose logs --tail 50; exit 1; }
+          curl -fsS -o /dev/null http://127.0.0.1:8081/
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/api/imdb-debug)
+          [ "$code" = "404" ] || { echo "La route de debug devrait renvoyer 404, reçu $code"; exit 1; }
+
+      - name: Arrêt
+        if: always()
+        run: docker compose down -v
