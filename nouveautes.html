@@ -404,7 +404,7 @@
     } else {
       banner.style.display = 'none';
       if (typeof PLACES !== 'undefined') {
-        PLACES.userLocation = { lat: parseFloat(lat), lng: parseFloat(lng) };
+        PLACES.userLocation = { lat: Number.parseFloat(lat), lng: Number.parseFloat(lng) };
       }
     }
   }
@@ -431,8 +431,8 @@
     const zone = document.getElementById('popup-seances-content');
     if (!zone) return;
 
-    const lat = parseFloat(localStorage.getItem('cinepro_user_lat'));
-    const lng = parseFloat(localStorage.getItem('cinepro_user_lng'));
+    const lat = Number.parseFloat(localStorage.getItem('cinepro_user_lat'));
+    const lng = Number.parseFloat(localStorage.getItem('cinepro_user_lng'));
 
     if (!lat || !lng) {
       zone.innerHTML = '<span style="color:#aaa;">📍 <a href="#" onclick="demanderPosition();return false;" style="color:#555;text-decoration:underline;">Activez votre position</a> pour voir les séances proches.</span>';

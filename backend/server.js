@@ -13,10 +13,15 @@ const PORT = process.env.PORT || 3000;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-app.use(cors());
+// CORS : seulement les sites autorisés (variable CORS_ORIGINS, séparés par des virgules).
+// Sur omen, le navigateur appelle /api depuis le même site (nginx), donc aucune origine externe n'est requise.
+const CORS_ORIGINS = (process.env.CORS_ORIGINS || 'http://localhost:8081,http://127.0.0.1:8081,http://localhost:3000')
+  .split(',').map(o => o.trim()).filter(Boolean);
+app.use(cors({ origin: CORS_ORIGINS }));
 app.use(express.json());
 
-const TMDB_API_KEY = process.env.TMDB_API_KEY || process.env.VITE_TMDB_API_KEY || '16d984ea5d9a771088779b56497e0890';
+// Pas de clé par défaut dans le code : elle vient de l'environnement (backend/.env).
+const TMDB_API_KEY = process.env.TMDB_API_KEY || process.env.VITE_TMDB_API_KEY || '';
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
 
 function dataPath(name) {
@@ -54,7 +59,7 @@ function decodeJsonString(value = '') {
     return JSON.parse('"' + String(value).replace(/"/g, '\\"') + '"');
   } catch {
     return String(value)
-      .replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+      .replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(Number.parseInt(hex, 16)))
       .replace(/\\n/g, ' ')
       .replace(/\\"/g, '"')
       .replace(/\\\//g, '/');
@@ -253,6 +258,8 @@ async function fetchTmdbFrenchOverview(tmdbId = '', title = '', year = '') {
   if (!TMDB_API_KEY) return '';
   try {
     let movieId = String(tmdbId || '').trim();
+    // Un identifiant TMDB est numérique : tout le reste est ignoré (évite de forger l'adresse appelée).
+    if (!/^\d{1,10}$/.test(movieId)) movieId = '';
 
     if (!movieId && title) {
       const params = new URLSearchParams({
