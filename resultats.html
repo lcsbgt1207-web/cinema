@@ -299,8 +299,8 @@
 </div>
 
 <script src="js/securite.js?v=1"></script>
-<script src="js/config.js?v=6"></script>
-<script src="js/tmdb.js?v=6"></script>
+<script src="js/config.js?v=8"></script>
+<script src="js/tmdb.js?v=8"></script>
 <script src="js/places.js?v=2"></script>
 <script src="js/pagination.js?v=2"></script>
 <script src="js/storage.js?v=3.9.6"></script>
@@ -894,7 +894,7 @@
   }
 
   // ── API CinéProche — Récupération séances AlloCiné ──
-  const CINEPRO_API = window.CONFIG?.SEANCES_API_BASE_URL || window.CONFIG?.BACKEND_BASE_URL || 'https://cinepro-api-production.up.railway.app';
+  const CINEPRO_API = CONFIG.SEANCES_API_BASE_URL;
   const seancesCache = {};
 
   const VILLES_COORDS = {

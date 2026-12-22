@@ -9,9 +9,8 @@
 (function () {
   'use strict';
 
-  const NEARBY_CATALOGUE_API = 'https://cinepro-api-yal8.onrender.com';
   let currentNearbyLookaheadDays = 7;
-  let currentNearbyApiBaseUrl = NEARBY_CATALOGUE_API;
+  let currentNearbyApiBaseUrl = '';
   // ZIP 3.8.1 : logs debug désactivés par défaut.
   // Pour les réactiver ponctuellement : localStorage.setItem('cinepro_debug', '1') puis recharger.
   const NEARBY_CATALOGUE_DEBUG = (() => {
@@ -205,7 +204,7 @@
 
   function resolveNearbyApiBaseUrl() {
     const cfg = getNearbyConfig();
-    return String(cfg.BACKEND_BASE_URL || cfg.BACKEND_PROD_URL || NEARBY_CATALOGUE_API || '').replace(/\/$/, '') || NEARBY_CATALOGUE_API;
+    return String(cfg.BACKEND_BASE_URL || '').replace(/\/$/, '');
   }
 
   function getConfiguredNearbyLookaheadDays(options = {}) {

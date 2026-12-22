@@ -14,8 +14,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // CORS : seulement les sites autorisés (variable CORS_ORIGINS, séparés par des virgules).
-// Sur omen, le navigateur appelle /api depuis le même site (nginx), donc aucune origine externe n'est requise.
-const CORS_ORIGINS = (process.env.CORS_ORIGINS || 'http://localhost:8081,http://127.0.0.1:8081,http://localhost:3000')
+// Le navigateur appelle /api depuis le même site (nginx) : par défaut, aucune origine externe n'est autorisée.
+const CORS_ORIGINS = (process.env.CORS_ORIGINS || '')
   .split(',').map(o => o.trim()).filter(Boolean);
 app.use(cors({ origin: CORS_ORIGINS }));
 app.use(express.json());
@@ -687,6 +687,17 @@ app.get('/api/films-letterboxd', (req, res) => {
   res.json(JSON.parse(fs.readFileSync(filePath, 'utf-8')));
 });
 
+// Contrôle au démarrage : écrit dans le journal si TMDB accepte la clé, sans jamais l'afficher.
+async function checkTmdbKey() {
+  if (!TMDB_API_KEY) return 'absente';
+  try {
+    const response = await fetch(`${TMDB_BASE_URL}/configuration?api_key=${TMDB_API_KEY}`, { signal: AbortSignal.timeout(10000) });
+    return response.ok ? 'valide' : `refusée (HTTP ${response.status})`;
+  } catch {
+    return 'non vérifiée, TMDB injoignable';
+  }
+}
+
 app.listen(PORT, () => {
   console.log('======================================');
   console.log(`Backend CinéProche lancé sur http://localhost:${PORT}`);
@@ -695,3 +706,5 @@ app.listen(PORT, () => {
   console.log('Garde cette fenêtre Git Bash ouverte pour laisser API active.');
   console.log('======================================');
 });
+
+console.log(`Clé TMDB : ${await checkTmdbKey()}`);

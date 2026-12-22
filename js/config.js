@@ -12,14 +12,11 @@ const CONFIG = {
   REGION:         'FR',
   SEARCH_RADIUS:  15000, // mètres autour de l'utilisateur (défaut 15km)
 
-  // ZIP 4.8 : URLs backend centralisées.
-  // En local on utilise le backend lancé sur localhost:3000 ; en production, Render.
-  BACKEND_LOCAL_URL: 'http://localhost:3000',
-  BACKEND_PROD_URL: 'https://cinepro-api-yal8.onrender.com',
-
-  // Phase 1 Résultats v3 : API dédiée aux séances/cinémas AlloCiné.
-  // Ces routes ne sont pas dans le backend Render du ZIP actuel, donc on garde Railway ici.
-  SEANCES_API_PROD_URL: 'https://cinepro-api-production.up.railway.app',
+  // Tout est servi par omen sous la même adresse : nginx envoie /api au backend Node,
+  // et /search-cinema, /seances et /seances-auto à cinepro-api (voir deploy/nginx.conf).
+  // Une adresse vide veut donc dire « le site lui-même ».
+  BACKEND_BASE_URL: '',
+  SEANCES_API_BASE_URL: '',
 
   // ZIP 4.9 : paramètres Catalogue à venir.
   CATALOGUE_LOOKAHEAD_DAYS: 21,
@@ -31,22 +28,8 @@ const CONFIG = {
   }
 };
 
-CONFIG.BACKEND_BASE_URL = (() => {
-  try {
-    const host = window.location.hostname;
-    if (host === 'localhost' || host === '127.0.0.1' || host === '') {
-      return CONFIG.BACKEND_LOCAL_URL;
-    }
-  } catch (_) {}
-  return CONFIG.BACKEND_PROD_URL;
-})();
-
 // TMDB passe par notre backend, qui ajoute la clé : elle n'est jamais envoyée au navigateur.
 CONFIG.TMDB_BASE_URL = `${CONFIG.BACKEND_BASE_URL}/api/tmdb`;
-
-// Les séances utilisent une API séparée tant que le backend principal ne contient pas
-// /search-cinema, /seances et /seances-auto.
-CONFIG.SEANCES_API_BASE_URL = CONFIG.SEANCES_API_PROD_URL;
 
 // Rend la config disponible aussi via window.CONFIG pour les pages inline.
 if (typeof window !== 'undefined') window.CONFIG = CONFIG;
