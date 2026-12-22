@@ -655,6 +655,32 @@ app.get('/api/imdb-synopsis', async (req, res) => {
   }
 });
 
+// Relais TMDB : le site appelle cette route et le backend ajoute la clé.
+// Seules les pages et les options utilisées par le site sont acceptées.
+const TMDB_RELAY_PATH = /^(?:movie\/(?:now_playing|upcoming|popular|top_rated|\d+)|search\/movie)$/;
+const TMDB_RELAY_PARAMS = ['language', 'region', 'page', 'query', 'year', 'include_adult', 'append_to_response'];
+
+app.get('/api/tmdb/*', async (req, res) => {
+  const tmdbPath = req.params[0];
+  if (!TMDB_RELAY_PATH.test(tmdbPath)) return res.status(404).json({ error: 'Route TMDB non autorisée' });
+  if (!TMDB_API_KEY) return res.status(503).json({ error: 'TMDB_API_KEY manquante côté serveur' });
+
+  const params = new URLSearchParams({ api_key: TMDB_API_KEY });
+  for (const name of TMDB_RELAY_PARAMS) {
+    if (typeof req.query[name] === 'string') params.set(name, req.query[name]);
+  }
+
+  try {
+    const response = await fetch(`${TMDB_BASE_URL}/${tmdbPath}?${params}`, { signal: AbortSignal.timeout(10000) });
+    const data = await response.json();
+    if (response.ok) res.set('Cache-Control', 'public, max-age=3600');
+    return res.status(response.status).json(data);
+  } catch {
+    // Pas de détail de l'erreur : l'adresse appelée contient la clé.
+    return res.status(502).json({ error: 'TMDB injoignable' });
+  }
+});
+
 app.get('/api/films-letterboxd', (req, res) => {
   const filePath = path.join(__dirname, 'data', 'letterboxd-films.json');
   if (!fs.existsSync(filePath)) return res.json({ source: 'empty', count: 0, films: [] });

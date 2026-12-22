@@ -248,9 +248,8 @@
   function getTmdbConfigStatus() {
     const cfg = getNearbyConfig();
     return {
-      hasKey: Boolean(cfg.TMDB_API_KEY),
       hasBaseUrl: Boolean(cfg.TMDB_BASE_URL),
-      baseUrl: cfg.TMDB_BASE_URL || 'https://api.themoviedb.org/3',
+      baseUrl: cfg.TMDB_BASE_URL || '',
       language: cfg.LANGUAGE || 'fr-FR',
       region: cfg.REGION || 'FR'
     };
@@ -294,11 +293,10 @@
   async function fetchTmdbMovieDetails(tmdbId) {
     const cfg = getNearbyConfig();
     const status = getTmdbConfigStatus();
-    if (!status.hasKey || !tmdbId) return null;
+    if (!status.hasBaseUrl || !tmdbId) return null;
 
     try {
       const params = new URLSearchParams({
-        api_key: cfg.TMDB_API_KEY,
         language: status.language,
         append_to_response: 'external_ids,credits'
       });
@@ -333,11 +331,11 @@
 
     const cfg = getNearbyConfig();
     const status = getTmdbConfigStatus();
-    if (!status.hasKey || !status.hasBaseUrl) {
+    if (!status.hasBaseUrl) {
       const disabled = {
         found: false,
         title,
-        reason: 'CONFIG.TMDB_API_KEY ou CONFIG.TMDB_BASE_URL absent côté navigateur',
+        reason: 'CONFIG.TMDB_BASE_URL absent côté navigateur',
         tmdbDisabled: true
       };
       tmdbEnrichmentCache.set(cacheKey, disabled);
@@ -346,7 +344,6 @@
 
     try {
       const params = new URLSearchParams({
-        api_key: cfg.TMDB_API_KEY,
         language: status.language,
         region: status.region,
         query: title,
@@ -438,8 +435,8 @@
     const results = [];
     const status = getTmdbConfigStatus();
 
-    if (!status.hasKey || !status.hasBaseUrl) {
-      console.warn('[Catalogue proche][TMDB] Enrichissement ignoré : CONFIG.TMDB_API_KEY ou CONFIG.TMDB_BASE_URL absent.', status);
+    if (!status.hasBaseUrl) {
+      console.warn('[Catalogue proche][TMDB] Enrichissement ignoré : CONFIG.TMDB_BASE_URL absent.', status);
       return { enriched: [], failed: missing.map(movie => ({ title: movie.title, reason: 'tmdb-config-absent' })), disabled: true };
     }
 

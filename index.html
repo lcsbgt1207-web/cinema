@@ -139,8 +139,8 @@
 </main>
 
 <script src="js/securite.js?v=1"></script>
-<script src="js/config.js?v=2"></script>
-<script src="js/tmdb.js?v=2"></script>
+<script src="js/config.js?v=6"></script>
+<script src="js/tmdb.js?v=6"></script>
 <script src="js/places.js?v=2"></script>
 <script>
   let searchMode = 'lieu';
@@ -238,7 +238,7 @@
   // Suggestions films via TMDB
   async function suggestFilms(q) {
     try {
-      const url = `https://api.themoviedb.org/3/search/movie?api_key=${CONFIG.TMDB_API_KEY}&language=fr-FR&region=FR&query=${encodeURIComponent(q)}`;
+      const url = `${CONFIG.TMDB_BASE_URL}/search/movie?language=fr-FR&region=FR&query=${encodeURIComponent(q)}`;
       const res = await fetch(url);
       const data = await res.json();
       const films = (data.results || []).slice(0, 6);

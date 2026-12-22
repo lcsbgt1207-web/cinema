@@ -7,7 +7,7 @@ const TMDB = {
 
   // Films actuellement en salle en France
   async getNowPlaying(page = 1) {
-    const url = `${CONFIG.TMDB_BASE_URL}/movie/now_playing?api_key=${CONFIG.TMDB_API_KEY}&language=${CONFIG.LANGUAGE}&region=${CONFIG.REGION}&page=${page}`;
+    const url = `${CONFIG.TMDB_BASE_URL}/movie/now_playing?language=${CONFIG.LANGUAGE}&region=${CONFIG.REGION}&page=${page}`;
     const res = await fetch(url);
     const data = await res.json();
     return data.results || [];
@@ -15,7 +15,7 @@ const TMDB = {
 
   // Films à venir en France
   async getUpcoming(page = 1) {
-    const url = `${CONFIG.TMDB_BASE_URL}/movie/upcoming?api_key=${CONFIG.TMDB_API_KEY}&language=${CONFIG.LANGUAGE}&region=${CONFIG.REGION}&page=${page}`;
+    const url = `${CONFIG.TMDB_BASE_URL}/movie/upcoming?language=${CONFIG.LANGUAGE}&region=${CONFIG.REGION}&page=${page}`;
     const res = await fetch(url);
     const data = await res.json();
     return data.results || [];
@@ -23,14 +23,14 @@ const TMDB = {
 
   // Détails d'un film
   async getMovie(id) {
-    const url = `${CONFIG.TMDB_BASE_URL}/movie/${id}?api_key=${CONFIG.TMDB_API_KEY}&language=${CONFIG.LANGUAGE}&append_to_response=credits,release_dates,external_ids`;
+    const url = `${CONFIG.TMDB_BASE_URL}/movie/${id}?language=${CONFIG.LANGUAGE}&append_to_response=credits,release_dates,external_ids`;
     const res = await fetch(url);
     return await res.json();
   },
 
   // Recherche par titre
   async searchMovie(query) {
-    const url = `${CONFIG.TMDB_BASE_URL}/search/movie?api_key=${CONFIG.TMDB_API_KEY}&language=${CONFIG.LANGUAGE}&region=${CONFIG.REGION}&query=${encodeURIComponent(query)}`;
+    const url = `${CONFIG.TMDB_BASE_URL}/search/movie?language=${CONFIG.LANGUAGE}&region=${CONFIG.REGION}&query=${encodeURIComponent(query)}`;
     const res = await fetch(url);
     const data = await res.json();
     return data.results || [];
@@ -38,7 +38,7 @@ const TMDB = {
 
   // Films populaires
   async getPopular(page = 1) {
-    const url = `${CONFIG.TMDB_BASE_URL}/movie/popular?api_key=${CONFIG.TMDB_API_KEY}&language=${CONFIG.LANGUAGE}&region=${CONFIG.REGION}&page=${page}`;
+    const url = `${CONFIG.TMDB_BASE_URL}/movie/popular?language=${CONFIG.LANGUAGE}&region=${CONFIG.REGION}&page=${page}`;
     const res = await fetch(url);
     const data = await res.json();
     return data.results || [];
@@ -46,7 +46,7 @@ const TMDB = {
 
   // Top rated
   async getTopRated(page = 1) {
-    const url = `${CONFIG.TMDB_BASE_URL}/movie/top_rated?api_key=${CONFIG.TMDB_API_KEY}&language=${CONFIG.LANGUAGE}&region=${CONFIG.REGION}&page=${page}`;
+    const url = `${CONFIG.TMDB_BASE_URL}/movie/top_rated?language=${CONFIG.LANGUAGE}&region=${CONFIG.REGION}&page=${page}`;
     const res = await fetch(url);
     const data = await res.json();
     return data.results || [];
@@ -61,7 +61,6 @@ const TMDB = {
     const tmdbId = String(film?.id || film?.tmdbID || '').trim();
     const tmdbFallback = String(film?.overview || '').trim();
 
-    const OMDB_KEY = '416d9175';
     const isBad = (v = '') => !v || /javascript est désactivé|enable javascript|robot|captcha|access denied|request blocked|N\/A/i.test(v);
 
     // 1. Cache localStorage
@@ -71,44 +70,18 @@ const TMDB = {
       if (cached && !isBad(cached)) return cached;
     } catch {}
 
-    // 2. Si pas d'imdbId, le récupérer via TMDB
-    let resolvedImdbId = imdbId;
-    if (!resolvedImdbId && tmdbId) {
-      try {
-        const extRes = await fetch(`${CONFIG.TMDB_BASE_URL}/movie/${tmdbId}?api_key=${CONFIG.TMDB_API_KEY}&append_to_response=external_ids`);
-        const extData = await extRes.json();
-        resolvedImdbId = String(extData?.external_ids?.imdb_id || '').trim();
-      } catch {}
-    }
+    // 2. Synopsis du backend (cache IMDb, puis IMDb, puis TMDB)
+    try {
+      const params = new URLSearchParams({ imdbId, tmdbId, title: film?.title || '' });
+      const res = await fetch(`${CONFIG.BACKEND_BASE_URL}/api/imdb-synopsis?${params}`);
+      const synopsis = res.ok ? String((await res.json())?.synopsis || '').trim() : '';
+      if (synopsis && !isBad(synopsis)) {
+        try { localStorage.setItem(cacheKey, synopsis); } catch {}
+        return synopsis;
+      }
+    } catch {}
 
-    // 3. Appel OMDb direct (fonctionne depuis le navigateur, pas besoin de serveur local)
-    if (resolvedImdbId && /^tt\d+$/.test(resolvedImdbId)) {
-      try {
-        const url = `https://www.omdbapi.com/?apikey=${OMDB_KEY}&i=${resolvedImdbId}&plot=short&r=json`;
-        const res = await fetch(url);
-        if (res.ok) {
-          const data = await res.json();
-          const plot = String(data?.Plot || '').trim();
-          if (plot && !isBad(plot)) {
-            // Traduction Google Translate gratuite
-            let synopsis = plot;
-            try {
-              const params = new URLSearchParams({ client: 'gtx', sl: 'en', tl: 'fr', dt: 't', q: plot });
-              const tRes = await fetch(`https://translate.googleapis.com/translate_a/single?${params}`);
-              if (tRes.ok) {
-                const tData = await tRes.json();
-                const translated = Array.isArray(tData?.[0]) ? tData[0].map(p => p?.[0] || '').join('').trim() : '';
-                if (translated && translated.length > 20) synopsis = translated;
-              }
-            } catch {}
-            try { localStorage.setItem(cacheKey, synopsis); } catch {}
-            return synopsis;
-          }
-        }
-      } catch {}
-    }
-
-    // 4. Fallback TMDB (synopsis en français déjà dispo)
+    // 3. Fallback TMDB (synopsis en français déjà dispo)
     if (tmdbFallback && !isBad(tmdbFallback)) {
       try { localStorage.setItem(cacheKey, tmdbFallback); } catch {}
       return tmdbFallback;

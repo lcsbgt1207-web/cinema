@@ -82,7 +82,6 @@ async function fetchTmdbFilm(film) {
 
   try {
     const searchParams = new URLSearchParams({
-      api_key: CONFIG.TMDB_API_KEY,
       language: CONFIG.LANGUAGE,
       query: title
     });
@@ -100,7 +99,6 @@ async function fetchTmdbFilm(film) {
     }
 
     const detailParams = new URLSearchParams({
-      api_key: CONFIG.TMDB_API_KEY,
       language: CONFIG.LANGUAGE,
       append_to_response: 'credits,external_ids'
     });
