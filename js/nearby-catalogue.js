@@ -1357,7 +1357,7 @@
     const cards = ranked.map((movie, index) => {
       const hasRating = movie.ratingValue !== null && movie.ratingValue !== undefined;
       const badge = hasRating
-        ? `<span class="nearby-badge nearby-badge-rated">★ ${movie.ratingValue} ${movie.ratingSource || ''}</span>`
+        ? `<span class="nearby-badge nearby-badge-rated">★ ${escapeHTML(movie.ratingValue)} ${escapeHTML(movie.ratingSource || '')}</span>`
         : (movie.enrichmentStatus === 'tmdb-enriched'
           ? '<span class="nearby-badge nearby-badge-rated">TMDB trouvé</span>'
           : '<span class="nearby-badge nearby-badge-new">À vérifier</span>');
@@ -1371,15 +1371,15 @@
       const synopsis = movie.tmdbDraft?.synopsis || movie.localFilm?.synopsis || movie.localFilm?.desc || '';
       return `
         <article class="nearby-movie-card">
-          ${poster ? `<img class="nearby-movie-poster" src="${escapeHtml(poster)}" alt="Affiche ${escapeHtml(displayTitle)}" loading="lazy">` : '<div class="nearby-movie-poster-empty">🎬</div>'}
+          ${poster ? `<img class="nearby-movie-poster" src="${escapeHTML(poster)}" alt="Affiche ${escapeHTML(displayTitle)}" loading="lazy">` : '<div class="nearby-movie-poster-empty">🎬</div>'}
           <div class="nearby-movie-body">
             <div class="nearby-movie-top">
-              <div class="nearby-movie-title">${index + 1}. ${escapeHtml(displayTitle)}</div>
+              <div class="nearby-movie-title">${index + 1}. ${escapeHTML(displayTitle)}</div>
               ${badge}
             </div>
-            <div class="nearby-movie-meta">Séance : ${escapeHtml(movie.title)} · ${matched}</div>
-            ${synopsis ? `<div class="nearby-movie-synopsis">${escapeHtml(synopsis)}</div>` : ''}
-            <div class="nearby-movie-cinemas">${escapeHtml(cinemas || 'Cinéma non précisé')}</div>
+            <div class="nearby-movie-meta">Séance : ${escapeHTML(movie.title)} · ${escapeHTML(matched)}</div>
+            ${synopsis ? `<div class="nearby-movie-synopsis">${escapeHTML(synopsis)}</div>` : ''}
+            <div class="nearby-movie-cinemas">${escapeHTML(cinemas || 'Cinéma non précisé')}</div>
           </div>
         </article>
       `;
@@ -1403,14 +1403,10 @@
         ${missing.length ? `
           <div class="nearby-missing-box">
             <h3>Films absents de js/data.js</h3>
-            <p class="nearby-missing-list">${escapeHtml(missing.map(m => m.title).join(' · '))}</p>
+            <p class="nearby-missing-list">${escapeHTML(missing.map(m => m.title).join(' · '))}</p>
           </div>` : ''}
       </div>
     `;
-  }
-
-  function escapeHtml(value) {
-    return String(value ?? '').replace(/[&<>"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[char]));
   }
 
   function buildMissingCatalogueDraft(ranked) {

@@ -84,14 +84,11 @@
     .input-wrap input { width: 100%; padding: 11px 12px 11px 38px; border: 0.5px solid var(--gray-200); border-radius: var(--radius-md); font-size: 14px; color: var(--black); background: var(--white); outline: none; transition: border-color 0.15s; font-family: var(--font-main); }
     .input-wrap input:focus { border-color: var(--black); }
     .input-wrap input::placeholder { color: var(--gray-300); }
-    .btn-eye { position: absolute; right: 10px; color: var(--gray-300); cursor: pointer; padding: 4px; font-size: 17px; }
     .btn-primary { width: 100%; padding: 13px; background: var(--black); color: white; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity 0.15s; margin-top: 8px; }
     .btn-primary:hover { opacity: 0.85; }
     .msg { display: none; padding: 10px 14px; border-radius: var(--radius-md); font-size: 13px; margin-bottom: 16px; align-items: center; gap: 8px; }
     .msg.error { display: flex; background: var(--red-bg); color: var(--red); }
     .msg.success { display: flex; background: var(--green-bg); color: var(--green); }
-    .link-small { font-size: 12px; color: var(--gray-400); cursor: pointer; display: block; text-align: right; margin-top: -8px; margin-bottom: 16px; }
-    .link-small:hover { color: var(--black); }
 
     /* ── VUE PROFIL (sidebar + contenu) ── */
     #view-profil { display: none; }
@@ -246,8 +243,8 @@
   <!-- ══ VUE NON CONNECTÉ ══ -->
   <div id="view-auth">
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('connexion')">Se connecter</button>
-      <button class="tab-btn" onclick="switchTab('inscription')">Créer un compte</button>
+      <button class="tab-btn active" onclick="switchTab('connexion')">Retrouver mon profil</button>
+      <button class="tab-btn" onclick="switchTab('inscription')">Créer un profil</button>
     </div>
 
     <!-- Connexion -->
@@ -262,22 +259,13 @@
           <input type="email" id="login-email" placeholder="vous@exemple.fr" />
         </div>
       </div>
-      <div class="field">
-        <label>Mot de passe</label>
-        <div class="input-wrap">
-          <i class="ti ti-lock"></i>
-          <input type="password" id="login-pwd" placeholder="••••••••" />
-          <button class="btn-eye" onclick="togglePwd('login-pwd',this)"><i class="ti ti-eye"></i></button>
-        </div>
-      </div>
-      <span class="link-small" onclick="pwdOublie()">Mot de passe oublié ?</span>
-      <button class="btn-primary" onclick="seConnecter()">Se connecter</button>
+      <button class="btn-primary" onclick="seConnecter()">Ouvrir mon profil</button>
     </div>
 
     <!-- Inscription -->
     <div class="tab-panel" id="panel-inscription">
-      <p class="form-title">Créer un compte</p>
-      <p class="form-sub">Gratuit — pour sauvegarder vos cinémas et séances</p>
+      <p class="form-title">Créer un profil</p>
+      <p class="form-sub">Enregistré uniquement sur cet appareil, sans mot de passe</p>
       <div class="msg" id="msg-reg"></div>
       <div class="field">
         <label>Prénom</label>
@@ -293,15 +281,7 @@
           <input type="email" id="reg-email" placeholder="vous@exemple.fr" />
         </div>
       </div>
-      <div class="field">
-        <label>Mot de passe</label>
-        <div class="input-wrap">
-          <i class="ti ti-lock"></i>
-          <input type="password" id="reg-pwd" placeholder="8 caractères minimum" />
-          <button class="btn-eye" onclick="togglePwd('reg-pwd',this)"><i class="ti ti-eye"></i></button>
-        </div>
-      </div>
-      <button class="btn-primary" onclick="sInscrire()">Créer mon compte</button>
+      <button class="btn-primary" onclick="sInscrire()">Créer mon profil</button>
     </div>
   </div>
 
@@ -383,6 +363,7 @@
 
 </div><!-- fin page-wrap -->
 
+<script src="js/securite.js?v=1"></script>
 <script>
   const KEY_SESSION = 'cinepro_user';
   const KEY_COMPTES = 'cinepro_comptes';
@@ -403,25 +384,16 @@
   function showMsg(id, txt, type) {
     const el = document.getElementById(id);
     el.className = 'msg ' + type;
-    el.innerHTML = '<i class="ti ti-'+(type==='error'?'alert-circle':'circle-check')+'"></i>' + txt;
-  }
-
-  // ── Toggle mot de passe ──
-  function togglePwd(id, btn) {
-    const inp = document.getElementById(id);
-    const ic = btn.querySelector('i');
-    inp.type = inp.type === 'password' ? 'text' : 'password';
-    ic.className = inp.type === 'password' ? 'ti ti-eye' : 'ti ti-eye-off';
+    el.innerHTML = '<i class="ti ti-'+(type==='error'?'alert-circle':'circle-check')+'"></i>' + escapeHTML(txt);
   }
 
   // ── Connexion ──
   function seConnecter() {
     const email = document.getElementById('login-email').value.trim();
-    const pwd   = document.getElementById('login-pwd').value;
-    if (!email || !pwd) { showMsg('msg-login','Remplissez tous les champs.','error'); return; }
+    if (!email) { showMsg('msg-login','Entrez votre adresse e-mail.','error'); return; }
     const comptes = getComptes();
     const c = comptes[email];
-    if (!c || c.password !== pwd) { showMsg('msg-login','Email ou mot de passe incorrect.','error'); return; }
+    if (!c) { showMsg('msg-login','Aucun profil avec cet email sur cet appareil.','error'); return; }
     saveUser({ prenom: c.prenom, email, favoris: c.favoris||[], agenda: c.agenda||[], billets: c.billets||[] });
     afficherProfil();
   }
@@ -430,16 +402,14 @@
   function sInscrire() {
     const prenom = document.getElementById('reg-prenom').value.trim();
     const email  = document.getElementById('reg-email').value.trim();
-    const pwd    = document.getElementById('reg-pwd').value;
-    if (!prenom||!email||!pwd) { showMsg('msg-reg','Remplissez tous les champs.','error'); return; }
+    if (!prenom||!email) { showMsg('msg-reg','Remplissez tous les champs.','error'); return; }
     if (!email.includes('@')) { showMsg('msg-reg','Email invalide.','error'); return; }
-    if (pwd.length < 8) { showMsg('msg-reg','Mot de passe trop court (8 caractères min).','error'); return; }
     const comptes = getComptes();
-    if (comptes[email]) { showMsg('msg-reg','Un compte existe déjà avec cet email.','error'); return; }
-    comptes[email] = { prenom, password: pwd, favoris: [], agenda: [], billets: [] };
+    if (comptes[email]) { showMsg('msg-reg','Un profil existe déjà avec cet email.','error'); return; }
+    comptes[email] = { prenom, favoris: [], agenda: [], billets: [] };
     saveComptes(comptes);
     saveUser({ prenom, email, favoris: [], agenda: [], billets: [] });
-    showMsg('msg-reg','Compte créé !','success');
+    showMsg('msg-reg','Profil créé !','success');
     setTimeout(afficherProfil, 600);
   }
 
@@ -491,13 +461,13 @@
         <div class="billet-stripe"></div>
         <div class="billet-body">
           <div>
-            <div class="billet-film">${b.film}</div>
+            <div class="billet-film">${escapeHTML(b.film)}</div>
             <div class="billet-meta">
-              <span><i class="ti ti-building-cinema"></i> ${b.cinema}</span>
-              <span><i class="ti ti-clock"></i> ${b.heure}</span>
+              <span><i class="ti ti-building-cinema"></i> ${escapeHTML(b.cinema)}</span>
+              <span><i class="ti ti-clock"></i> ${escapeHTML(b.heure)}</span>
             </div>
           </div>
-          <div class="billet-date">${b.date}<br><span style="font-size:10px;color:var(--gray-300);">Souvenir</span></div>
+          <div class="billet-date">${escapeHTML(b.date)}<br><span style="font-size:10px;color:var(--gray-300);">Souvenir</span></div>
         </div>
       </div>`).join('');
   }
@@ -508,8 +478,8 @@
     const cartes = favoris.map((f,i) => `
       <div class="fav-card" style="background:var(--gray-100);">
         <div class="fav-card-info">
-          <div class="fav-card-title">${f.titre}</div>
-          <div class="fav-card-year">${f.annee||''}</div>
+          <div class="fav-card-title">${escapeHTML(f.titre)}</div>
+          <div class="fav-card-year">${escapeHTML(f.annee||'')}</div>
         </div>
       </div>`).join('');
     grid.innerHTML = cartes + `<div class="fav-card fav-add" onclick="window.location.href='nouveautes.html'"><i class="ti ti-plus"></i>Ajouter</div>`;
@@ -549,10 +519,10 @@
     }
     conteneur.innerHTML = du_jour.map((s,i) => `
       <div class="seance-item">
-        <div class="seance-heure">${s.heure}</div>
+        <div class="seance-heure">${escapeHTML(s.heure)}</div>
         <div class="seance-film">
-          <div style="font-weight:500;font-size:14px;">${s.film}</div>
-          <div class="seance-cinema">${s.cinema}</div>
+          <div style="font-weight:500;font-size:14px;">${escapeHTML(s.film)}</div>
+          <div class="seance-cinema">${escapeHTML(s.cinema)}</div>
         </div>
         <button class="btn-remove" onclick="retirerSeance(${i})" title="Retirer"><i class="ti ti-x"></i></button>
       </div>`).join('');
@@ -565,12 +535,6 @@
     const comptes = getComptes();
     if (comptes[user.email]) { comptes[user.email].agenda = user.agenda; saveComptes(comptes); }
     construireAgenda(user.agenda);
-  }
-
-  function pwdOublie() {
-    const email = document.getElementById('login-email').value.trim();
-    if (!email) { showMsg('msg-login','Entrez votre email puis cliquez ici.','error'); return; }
-    showMsg('msg-login','Lien de réinitialisation envoyé à ' + email + ' (simulation).','success');
   }
 
   // ── Init ──

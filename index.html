@@ -138,6 +138,7 @@
   </div>
 </main>
 
+<script src="js/securite.js?v=1"></script>
 <script src="js/config.js?v=2"></script>
 <script src="js/tmdb.js?v=2"></script>
 <script src="js/places.js?v=2"></script>
@@ -244,13 +245,12 @@
       if (!films.length) { hideSuggestions(); return; }
       const html = films.map(f => {
         const poster = f.poster_path
-          ? `<img class="suggest-poster" src="https://image.tmdb.org/t/p/w92${f.poster_path}" alt="" />`
+          ? `<img class="suggest-poster" src="https://image.tmdb.org/t/p/w92${escapeHTML(f.poster_path)}" alt="" />`
           : `<div class="suggest-poster-ph"><i class="ti ti-movie"></i></div>`;
         const year = f.release_date ? f.release_date.slice(0,4) : '';
-        const titre = f.title.replace(/'/g, "&#39;");
-        return `<div class="suggest-item" onclick="pickFilm('${titre}')">
+        return `<div class="suggest-item" onclick="pickFilm(${argJS(f.title)})">
           ${poster}
-          <div><div class="suggest-main">${f.title}</div>${year ? `<div class="suggest-sub">${year}</div>` : ''}</div>
+          <div><div class="suggest-main">${escapeHTML(f.title)}</div>${year ? `<div class="suggest-sub">${escapeHTML(year)}</div>` : ''}</div>
         </div>`;
       }).join('');
       showSuggestions(html);
@@ -273,10 +273,9 @@
         const html = preds.slice(0, 5).map(p => {
           const main = p.structured_formatting?.main_text || p.description;
           const sec = p.structured_formatting?.secondary_text || '';
-          const desc = p.description.replace(/'/g, "&#39;");
-          return `<div class="suggest-item" onclick="pickLieu('${desc}')">
+          return `<div class="suggest-item" onclick="pickLieu(${argJS(p.description)})">
             <div class="suggest-icon"><i class="ti ti-map-pin"></i></div>
-            <div><div class="suggest-main">${main}</div>${sec ? `<div class="suggest-sub">${sec}</div>` : ''}</div>
+            <div><div class="suggest-main">${escapeHTML(main)}</div>${sec ? `<div class="suggest-sub">${escapeHTML(sec)}</div>` : ''}</div>
           </div>`;
         }).join('');
         showSuggestions(html);
