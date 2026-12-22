@@ -604,15 +604,6 @@ const CINEMAS = [
 // ── Utilitaires ──
 function getFilmById(id) { return FILMS.find(f => f.id === id); }
 
-function escapeHTML(value) {
-  return String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#039;');
-}
-
 function buildPopupHTML(film) {
   const bg = POSTER_COLORS[film.color] || '#ccc';
   const title = film.titre || film.title || 'Film sans titre';

@@ -3,14 +3,7 @@
 // Important : ce fichier ne lit pas localStorage, ne contacte pas TMDB et ne modifie pas les données.
 
 (function () {
-  function escapeHtml(value) {
-    return String(value ?? '').replace(/[&<>"]/g, char => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;'
-    }[char] || char));
-  }
+  const escapeHtml = escapeHTML; // js/securite.js
 
   function setHtml(id, html) {
     const element = document.getElementById(id);
@@ -76,8 +69,8 @@
     const nextShowtimeText = typeof getNearbyNextShowtimeLabel === 'function' ? getNearbyNextShowtimeLabel(film) : '';
 
     return `
-      <tr onclick='openCatalogueFilmPopup(${JSON.stringify(id)})'>
-        <td><button class="fav-btn ${favs.has(id) ? 'active' : ''}" onclick='event.stopPropagation(); toggleFav(${JSON.stringify(id)}, this)'>
+      <tr onclick="openCatalogueFilmPopup(${argJS(id)})">
+        <td><button class="fav-btn ${favs.has(id) ? 'active' : ''}" onclick="event.stopPropagation(); toggleFav(${argJS(id)}, this)">
           <i class="ti ti-bookmark"></i></button></td>
         <td class="td-title">
           <div class="film-cell">

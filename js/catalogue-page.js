@@ -535,6 +535,30 @@ function formatCatalogueSearchSummary(address, radius, filmsCount) {
   return `Recherche terminée : ${parts.join(' · ')}.`;
 }
 
+// Reprend la dernière recherche enregistrée : ville, position et rayon.
+function hydrateCatalogueSearchTargetFromStorage() {
+  const lastSearch = readLastNearbySearch();
+  if (!lastSearch) return null;
+
+  // « Ma position » n'est pas une adresse : on garde alors seulement les coordonnées.
+  const texte = String(lastSearch.address || lastSearch.query || '').trim();
+  const address = texte === 'Ma position' ? '' : texte;
+  const { lat, lng } = lastSearch.location || {};
+  const location = Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+  if (!address && !location) return null;
+
+  lastCatalogueSearchTarget = { address, location };
+
+  const input = document.getElementById('search-input');
+  if (input && address && !input.value.trim()) input.value = address;
+
+  const radiusSelect = document.getElementById('radius-filter');
+  const radiusKm = String(Number(lastSearch.radius || 0) / 1000);
+  if (radiusSelect && [...radiusSelect.options].some(option => option.value === radiusKm)) radiusSelect.value = radiusKm;
+
+  return lastCatalogueSearchTarget;
+}
+
 function writeLastNearbySearch(payload = {}) {
   const clean = {
     query: String(payload.query || payload.address || '').trim(),

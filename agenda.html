@@ -57,9 +57,6 @@
       width: 100%;
     }
     .input-group input:focus { border-color: var(--black); }
-    .login-divider { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
-    .login-divider::before, .login-divider::after { content: ''; flex: 1; height: 0.5px; background: var(--gray-200); }
-    .login-divider span { font-size: 12px; color: var(--gray-400); }
 
     /* ── AGENDA ── */
     .agenda-page { padding-bottom: 48px; }
@@ -310,21 +307,11 @@
 <div class="screen active" id="screen-login">
   <div class="login-wrap">
     <div class="login-box">
-      <div class="login-icon"><i class="ti ti-lock"></i></div>
-      <div class="login-title">Connectez-vous pour accéder à votre agenda</div>
-      <p class="login-sub">Planifiez vos séances de la semaine et retrouvez vos billets souvenirs.</p>
+      <div class="login-icon"><i class="ti ti-calendar"></i></div>
+      <div class="login-title">Votre agenda cinéma</div>
+      <p class="login-sub">Planifiez vos séances de la semaine. L'agenda est enregistré uniquement sur cet appareil.</p>
       <div class="login-form">
-        <div class="input-group">
-          <label>Adresse e-mail</label>
-          <input type="email" placeholder="vous@exemple.fr" id="email-input" onkeydown="loginEnter(event)" />
-        </div>
-        <div class="input-group">
-          <label>Mot de passe</label>
-          <input type="password" placeholder="••••••••" id="pwd-input" onkeydown="loginEnter(event)" />
-        </div>
-        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px;" onclick="login()">Se connecter</button>
-        <div class="login-divider"><span>ou</span></div>
-        <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="login()">Créer un compte</button>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px;" onclick="login()">Ouvrir mon agenda</button>
       </div>
     </div>
   </div>
@@ -404,7 +391,8 @@
   </div>
 </div>
 
-<script src="js/data.js?v=2"></script>
+<script src="js/securite.js?v=1"></script>
+<script src="js/data.js?v=3"></script>
 <script>
   const DAYS_FR = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
   const COLOR_MAP = { 0:'c1', 1:'c2', 2:'c3', 3:'c4', 4:'c5', 5:'c1' };
@@ -444,10 +432,10 @@
       const date = new Date(mon); date.setDate(mon.getDate()+i);
       const slots = agenda[i]||[]; total += slots.length;
       const cards = slots.map((s,si) => `
-        <div class="seance-card ${s.color}">
+        <div class="seance-card ${escapeHTML(s.color)}">
           <button class="seance-remove" onclick="removeSeance(${i},${si})"><i class="ti ti-x"></i></button>
-          <div class="seance-film">${s.titre}</div>
-          <div class="seance-time">${s.heure}</div>
+          <div class="seance-film">${escapeHTML(s.titre)}</div>
+          <div class="seance-time">${escapeHTML(s.heure)}</div>
         </div>`).join('');
       return `<div class="day-col ${isToday(date)?'today':''}">
         <div class="day-header"><div class="day-name">${d}</div><div class="day-num">${date.getDate()}</div></div>
@@ -522,8 +510,6 @@
     if (saved) { try { agenda = JSON.parse(saved); } catch(e) {} }
     renderAgenda();
   }
-
-  function loginEnter(e) { if (e.key === 'Enter') login(); }
 
   // Vérifier si déjà "connecté" (simplifié pour démo)
   if (localStorage.getItem('cinepro_loggedin')) login();

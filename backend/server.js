@@ -426,8 +426,10 @@ function findCachedSynopsis(cache, imdbId) {
     }
   }
 
+  // L'identifiant doit être entier : tt1234567 ne doit pas trouver la fiche de tt12345678.
+  const idEntier = new RegExp(`${imdbId}(?!\\d)`);
   for (const [key, entry] of Object.entries(cache || {})) {
-    if (!String(key).includes(imdbId)) continue;
+    if (!idEntier.test(key)) continue;
     const synopsis = extractCachedSynopsis(entry);
     if (synopsis && !isBadSynopsisText(synopsis) && isGoodSynopsis(synopsis)) {
       return { key, synopsis, source: typeof entry === 'object' ? (entry.source || 'cache') : 'cache' };

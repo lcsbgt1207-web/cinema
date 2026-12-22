@@ -157,6 +157,7 @@
   </div>
 </div>
 
+<script src="js/securite.js?v=1"></script>
 <script src="js/config.js?v=2"></script>
 <script src="js/tmdb.js?v=2"></script>
 <script src="js/places.js?v=2"></script>
@@ -203,14 +204,14 @@
     const badge  = tab === 'now' ? 'À l\'affiche' : 'Bientôt';
     const bClass = tab === 'now' ? 'badge-new' : 'badge-soon';
     return `
-      <div class="film-card" onclick="openFilmPopup(${f.id},'${f.title.replace(/'/g,"\\'")}')" style="animation-delay:${i*0.05}s">
+      <div class="film-card" onclick="openFilmPopup(${argJS(f.id)},${argJS(f.title)})" style="animation-delay:${i*0.05}s">
         <div class="film-poster">
-          ${poster ? `<img src="${poster}" alt="${f.title}" loading="lazy" />` : `<div class="film-poster-placeholder"><i class="ti ti-photo"></i></div>`}
+          ${poster ? `<img src="${escapeHTML(poster)}" alt="${escapeHTML(f.title)}" loading="lazy" />` : `<div class="film-poster-placeholder"><i class="ti ti-photo"></i></div>`}
           <span class="film-poster-badge badge ${bClass}">${badge}</span>
           ${note ? `<div class="film-note-overlay">★ ${note}</div>` : ''}
         </div>
         <div class="film-card-info">
-          <div class="film-card-title">${f.title}</div>
+          <div class="film-card-title">${escapeHTML(f.title)}</div>
           <div class="film-card-meta">${genre}</div>
         </div>
       </div>`;
@@ -252,15 +253,6 @@
   }
 
   // ── Popup film unifiée, même mise en page que le catalogue ──
-
-  function escapeHTML(value) {
-    return String(value ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
 
   async function getPopupSynopsis(film) {
     try {
@@ -498,7 +490,7 @@
       }));
 
       if (toutesSeances.length === 0) {
-        zone.innerHTML = `<span style="color:#aaa;">Pas de séance trouvée pour <em>${titre}</em> près de chez vous.</span>`;
+        zone.innerHTML = `<span style="color:#aaa;">Pas de séance trouvée pour <em>${escapeHTML(titre)}</em> près de chez vous.</span>`;
         return;
       }
 
@@ -511,13 +503,11 @@
 
       let html = '<div style="display:flex;flex-direction:column;gap:14px;">';
       for (const [nom, seances] of Object.entries(parCinema)) {
-        html += `<div><div style="font-size:12px;font-weight:600;color:#333;margin-bottom:6px;">${nom}</div><div style="display:flex;flex-wrap:wrap;gap:6px;">`;
+        html += `<div><div style="font-size:12px;font-weight:600;color:#333;margin-bottom:6px;">${escapeHTML(nom)}</div><div style="display:flex;flex-wrap:wrap;gap:6px;">`;
         seances.forEach(s => {
           const h = s.heure || s.time || s.horaire || '';
-          const v = s.version ? ` <span style='font-size:10px;color:#888;'>${s.version}</span>` : '';
-          const tEsc = titre.replace(/'/g, "\'");
-          const nEsc = nom.replace(/'/g, "\'");
-          html += `<button onclick="openReservation('${tEsc}','${nEsc}','${h}')" style="font-size:12px;padding:4px 10px;border-radius:5px;border:1px solid #ddd;background:#fff;cursor:pointer;color:#222;">${h}${v}</button>`;
+          const v = s.version ? ` <span style='font-size:10px;color:#888;'>${escapeHTML(s.version)}</span>` : '';
+          html += `<button onclick="openReservation(${argJS(titre)},${argJS(nom)},${argJS(h)})" style="font-size:12px;padding:4px 10px;border-radius:5px;border:1px solid #ddd;background:#fff;cursor:pointer;color:#222;">${escapeHTML(h)}${v}</button>`;
         });
         html += '</div></div>';
       }

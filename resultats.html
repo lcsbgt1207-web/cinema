@@ -298,6 +298,7 @@
   </div>
 </div>
 
+<script src="js/securite.js?v=1"></script>
 <script src="js/config.js?v=2"></script>
 <script src="js/tmdb.js?v=2"></script>
 <script src="js/places.js?v=2"></script>
@@ -537,25 +538,25 @@
         const openedClass = c.ouvert === true ? 'chip-open' : c.ouvert === false ? 'chip-closed' : 'chip-unknown';
         const openedLabel = c.ouvert === true ? 'Ouvert' : c.ouvert === false ? 'Fermé' : 'Horaires inconnus';
         const safeCinemaId = safeDomId(c.id || c.nom || absoluteIndex, 'cinema_' + absoluteIndex);
-        const cineDataStr = JSON.stringify({id:c.id,nom:c.nom,adresse:c.adresse,location:c.location,dist:c.dist,ouvert:c.ouvert}).replace(/"/g,'&quot;');
+        const cineDataStr = escapeHTML(JSON.stringify({id:c.id,nom:c.nom,adresse:c.adresse,location:c.location,dist:c.dist,ouvert:c.ouvert}));
         return `<div class="cinema-item" style="animation-delay:${ci * 0.06}s;cursor:pointer;" id="cinema-card-${safeCinemaId}" onclick="openCinemaPopup(JSON.parse(this.dataset.c))" data-c="${cineDataStr}">
           <div class="cinema-item-top">
             <div class="cinema-item-left">
               <div class="cinema-rank-name">
                 <span class="cinema-rank">${rank}.</span>
-                <span class="cinema-item-name" style="text-decoration:underline;text-underline-offset:3px;">${c.nom}</span>
+                <span class="cinema-item-name" style="text-decoration:underline;text-underline-offset:3px;">${escapeHTML(c.nom)}</span>
               </div>
-              <div class="cinema-item-addr"><i class="ti ti-map-pin"></i>${c.adresse}</div>
+              <div class="cinema-item-addr"><i class="ti ti-map-pin"></i>${escapeHTML(c.adresse)}</div>
               <div class="cinema-chips">
                 <span class="chip chip-dist"><i class="ti ti-walk"></i>${PLACES.formatDist(c.dist)}</span>
                 <span class="chip ${openedClass}">${openedLabel}</span>
               </div>
             </div>
             <div class="cinema-item-actions" onclick="event.stopPropagation()">
-              <button class="btn-nav" onclick="window.open('${PLACES.getWazeUrl(c)}','_blank')">
+              <button class="btn-nav" onclick="window.open(${argJS(PLACES.getWazeUrl(c))},'_blank')">
                 <i class="ti ti-map-2"></i> Waze
               </button>
-              <button class="btn-nav btn-nav-primary" onclick="window.open('${PLACES.getMapsUrl(c)}','_blank')">
+              <button class="btn-nav btn-nav-primary" onclick="window.open(${argJS(PLACES.getMapsUrl(c))},'_blank')">
                 <i class="ti ti-navigation"></i> Y aller
               </button>
             </div>
@@ -592,7 +593,7 @@
 
     } catch(e) {
       if (searchId !== activeSearchId) return;
-      list.innerHTML = `<div class="state-box"><i class="ti ti-alert-circle"></i><p>Erreur : ${e.message}</p></div>`;
+      list.innerHTML = `<div class="state-box"><i class="ti ti-alert-circle"></i><p>Erreur : ${escapeHTML(e.message)}</p></div>`;
       document.getElementById('results-info').innerHTML = 'Erreur de recherche';
       renderResultsMap(null, []);
     }
@@ -607,7 +608,7 @@
       const results = await TMDB.searchMovie(searchQuery);
       if (searchId !== activeSearchId) return;
       if (!results.length) {
-        document.getElementById('film-banner-wrap').innerHTML = `<div class="state-box"><i class="ti ti-mood-sad"></i><p>Aucun film trouvé pour "${searchQuery}"</p></div>`;
+        document.getElementById('film-banner-wrap').innerHTML = `<div class="state-box"><i class="ti ti-mood-sad"></i><p>Aucun film trouvé pour "${escapeHTML(searchQuery)}"</p></div>`;
         return;
       }
 
@@ -622,17 +623,17 @@
       document.getElementById('film-banner-wrap').innerHTML = `
         <div class="film-banner">
           <div class="film-banner-poster">
-            ${poster ? `<img src="${poster}" alt="${film.title}" />` : ''}
+            ${poster ? `<img src="${escapeHTML(poster)}" alt="${escapeHTML(film.title)}" />` : ''}
           </div>
           <div style="flex:1;">
-            <div class="film-banner-title">${film.title}</div>
+            <div class="film-banner-title">${escapeHTML(film.title)}</div>
             <div class="film-banner-meta">
-              ${director ? `<span><i class="ti ti-user"></i>${director.name}</span>` : ''}
+              ${director ? `<span><i class="ti ti-user"></i>${escapeHTML(director.name)}</span>` : ''}
               ${duree ? `<span><i class="ti ti-clock"></i>${duree}</span>` : ''}
-              ${genres ? `<span><i class="ti ti-tag"></i>${genres}</span>` : ''}
+              ${genres ? `<span><i class="ti ti-tag"></i>${escapeHTML(genres)}</span>` : ''}
             </div>
           </div>
-          <button class="btn-synopsis" onclick="openSynopsis('${film.title.replace(/'/g,"\\'")}', '${(filmDetails.overview||'').replace(/'/g,"\\'").substring(0,200)}…')">Synopsis</button>
+          <button class="btn-synopsis" onclick="openSynopsis(${argJS(film.title)}, ${argJS((filmDetails.overview||'').substring(0,200)+'…')})">Synopsis</button>
         </div>`;
 
       document.getElementById('results-info').innerHTML =
@@ -683,12 +684,12 @@
               <div class="film-cinema-row" id="fcr-${ci}" style="animation-delay:${ci*0.06}s">
                 <div class="film-cinema-top">
                   <div>
-                    <div class="film-cinema-name">${ci+1}. ${c.nom}</div>
-                    <div class="film-cinema-addr"><i class="ti ti-map-pin"></i>${PLACES.formatDist(c.dist)} · ${c.adresse}</div>
+                    <div class="film-cinema-name">${ci+1}. ${escapeHTML(c.nom)}</div>
+                    <div class="film-cinema-addr"><i class="ti ti-map-pin"></i>${PLACES.formatDist(c.dist)} · ${escapeHTML(c.adresse)}</div>
                   </div>
                   <div style="display:flex;gap:6px;flex-shrink:0;">
-                    <button class="btn-nav" onclick="window.open('${PLACES.getWazeUrl(c)}','_blank')"><i class="ti ti-map-2"></i> Waze</button>
-                    <button class="btn-nav btn-nav-primary" onclick="window.open('${PLACES.getMapsUrl(c)}','_blank')"><i class="ti ti-navigation"></i> Y aller</button>
+                    <button class="btn-nav" onclick="window.open(${argJS(PLACES.getWazeUrl(c))},'_blank')"><i class="ti ti-map-2"></i> Waze</button>
+                    <button class="btn-nav btn-nav-primary" onclick="window.open(${argJS(PLACES.getMapsUrl(c))},'_blank')"><i class="ti ti-navigation"></i> Y aller</button>
                   </div>
                 </div>
                 <div>${formatSeancesHTML(seances, film.title, c.nom)}</div>
@@ -713,7 +714,7 @@
 
     } catch(e) {
       if (searchId !== activeSearchId) return;
-      document.getElementById('film-banner-wrap').innerHTML = `<div class="state-box"><i class="ti ti-alert-circle"></i><p>Erreur : ${e.message}</p></div>`;
+      document.getElementById('film-banner-wrap').innerHTML = `<div class="state-box"><i class="ti ti-alert-circle"></i><p>Erreur : ${escapeHTML(e.message)}</p></div>`;
     }
   }
 
@@ -766,12 +767,12 @@
 
   function backendNoticeHTML(message, linkUrl = '', linkLabel = 'Voir sur AlloCiné →') {
     const link = linkUrl
-      ? `<a href="${linkUrl}" target="_blank" style="color:var(--black);font-weight:500;text-decoration:none;">${linkLabel}</a>`
+      ? `<a href="${escapeHTML(linkUrl)}" target="_blank" style="color:var(--black);font-weight:500;text-decoration:none;">${linkLabel}</a>`
       : '';
     return `<div style="font-size:12px;color:var(--gray-500);padding:6px 0;line-height:1.4;">
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:${link ? '4px' : '0'};">
         <i class="ti ti-alert-circle" style="font-size:14px;"></i>
-        <span>${message}</span>
+        <span>${escapeHTML(message)}</span>
       </div>
       ${link}
     </div>`;
@@ -839,24 +840,24 @@
           if (tmdbResults.length) {
             const poster = TMDB.posterUrl(tmdbResults[0].poster_path, 'w92');
             tmdbId = tmdbResults[0].id;
-            if (poster) posterHtml = `<img src="${poster}" alt="${titre}" loading="lazy" style="width:100%;height:100%;object-fit:cover;" />`;
+            if (poster) posterHtml = `<img src="${escapeHTML(poster)}" alt="${escapeHTML(titre)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;" />`;
           }
         } catch(e) {}
 
-        const cineData = JSON.stringify({
+        const cineData = escapeHTML(JSON.stringify({
           id: cinema.id, nom: cinema.nom, adresse: cinema.adresse,
           location: cinema.location, dist: cinema.dist, ouvert: cinema.ouvert
-        }).replace(/"/g,'&quot;');
+        }));
 
         if (tmdbId) {
           return `<div class="film-thumb" onclick="openFilmPopup(${tmdbId}, JSON.parse(this.dataset.c))" data-c="${cineData}">
             <div class="film-thumb-poster">${posterHtml}</div>
-            <div class="film-thumb-title">${titre}</div>
+            <div class="film-thumb-title">${escapeHTML(titre)}</div>
           </div>`;
         } else {
-          return `<div class="film-thumb" onclick="openFilmPopupByTitle('${titre.replace(/'/g,"\'")}', JSON.parse(this.dataset.c))" data-c="${cineData}">
+          return `<div class="film-thumb" onclick="openFilmPopupByTitle(${argJS(titre)}, JSON.parse(this.dataset.c))" data-c="${cineData}">
             <div class="film-thumb-poster">${posterHtml}</div>
-            <div class="film-thumb-title">${titre}</div>
+            <div class="film-thumb-title">${escapeHTML(titre)}</div>
           </div>`;
         }
       }));
@@ -1011,9 +1012,9 @@
     }
     return Object.entries(seances).map(([jour, horaires]) => `
       <div class="seances-day-row">
-        <span class="seances-day-label">${jour}</span>
+        <span class="seances-day-label">${escapeHTML(jour)}</span>
         <div class="seances-pills">
-          ${horaires.map(h => `<button class="seance-pill" onclick="openReservation('${(filmTitle||'').replace(/'/g,"\'")}','${cinemaName.replace(/'/g,"\'")}','${h}')">${h}</button>`).join('')}
+          ${horaires.map(h => `<button class="seance-pill" onclick="openReservation(${argJS(filmTitle||'')},${argJS(cinemaName)},${argJS(h)})">${escapeHTML(h)}</button>`).join('')}
         </div>
       </div>`).join('');
   }
@@ -1043,12 +1044,12 @@
               <div class="cinema-block-left">
                 <i class="ti ti-building"></i>
                 <div>
-                  <div class="cinema-block-name">${cinema.nom}</div>
+                  <div class="cinema-block-name">${escapeHTML(cinema.nom)}</div>
                   <div class="cinema-block-dist">${PLACES.formatDist(cinema.dist)}</div>
                 </div>
               </div>
               <div class="cinema-block-right">
-                <button class="btn-itineraire" onclick="event.stopPropagation();window.open('${PLACES.getMapsUrl(cinema)}','_blank')"><i class="ti ti-navigation"></i> Y aller</button>
+                <button class="btn-itineraire" onclick="event.stopPropagation();window.open(${argJS(PLACES.getMapsUrl(cinema))},'_blank')"><i class="ti ti-navigation"></i> Y aller</button>
                 <i class="ti ti-chevron-down chevron"></i>
               </div>
             </div>
@@ -1067,25 +1068,25 @@
       popup.innerHTML = `
         <div class="popup-top">
           <div class="popup-poster" style="${poster ? 'padding:0;' : 'background:var(--gray-200);'}">
-            ${poster ? `<img src="${poster}" alt="${film.title}" style="width:100%;height:100%;object-fit:cover;" />` : `<i class="ti ti-photo"></i>`}
+            ${poster ? `<img src="${escapeHTML(poster)}" alt="${escapeHTML(film.title)}" style="width:100%;height:100%;object-fit:cover;" />` : `<i class="ti ti-photo"></i>`}
           </div>
           <div class="popup-header">
             <span class="popup-badge">À l'affiche</span>
-            <div class="popup-title">${film.title}</div>
+            <div class="popup-title">${escapeHTML(film.title)}</div>
             <div class="popup-tags">
-              ${genres.split(', ').slice(0,2).map(g=>`<span class="popup-tag">${g}</span>`).join('')}
+              ${genres.split(', ').slice(0,2).map(g=>`<span class="popup-tag">${escapeHTML(g)}</span>`).join('')}
               ${duree ? `<span class="popup-tag">${duree}</span>` : ''}
               <span class="popup-tag">★ ${note}/5</span>
             </div>
             <div class="popup-crew">
-              ${director ? `<div class="popup-crew-row"><strong>Réalisateur ·</strong> ${director.name}</div>` : ''}
-              <div class="popup-crew-row"><strong>Avec ·</strong> ${actors}</div>
+              ${director ? `<div class="popup-crew-row"><strong>Réalisateur ·</strong> ${escapeHTML(director.name)}</div>` : ''}
+              <div class="popup-crew-row"><strong>Avec ·</strong> ${escapeHTML(actors)}</div>
             </div>
           </div>
         </div>
         <div class="popup-synopsis-block">
           <div class="section-label">Synopsis</div>
-          <div class="popup-synopsis">${film.overview || 'Synopsis non disponible.'}</div>
+          <div class="popup-synopsis">${escapeHTML(film.overview || 'Synopsis non disponible.')}</div>
         </div>
         ${cinemasHtml}
         <button class="popup-close-btn" onclick="closeFilmPopup()">Fermer</button>`;
@@ -1096,9 +1097,9 @@
           if (panel) {
             const html = Object.entries(seances || {}).map(([jour,horaires]) => `
               <div class="seances-day">
-                <div class="day-label">${jour}</div>
+                <div class="day-label">${escapeHTML(jour)}</div>
                 <div class="horaires">
-                  ${horaires.map(h => `<button class="horaire-btn" onclick="openReservation('${film.title.replace(/'/g,"\'")}','${cinema.nom.replace(/'/g,"\'")}','${h}')">${h}</button>`).join('')}
+                  ${horaires.map(h => `<button class="horaire-btn" onclick="openReservation(${argJS(film.title)},${argJS(cinema.nom)},${argJS(h)})">${escapeHTML(h)}</button>`).join('')}
                 </div>
               </div>`).join('');
             panel.innerHTML = html || `<div style="padding:8px 0;"><a href="https://www.allocine.fr/recherche/?q=${encodeURIComponent(film.title)}" target="_blank" style="font-size:12px;color:var(--gray-500);">Voir sur AlloCiné →</a></div>`;
@@ -1120,17 +1121,17 @@
     popup.innerHTML = `
       <div class="cinema-popup-header" style="position:relative;">
         <button class="cinema-popup-close" onclick="closeCinemaPopup()"><i class="ti ti-x"></i></button>
-        <div class="cinema-popup-name">${cinema.nom}</div>
-        <div class="cinema-popup-addr"><i class="ti ti-map-pin"></i>${cinema.adresse}</div>
+        <div class="cinema-popup-name">${escapeHTML(cinema.nom)}</div>
+        <div class="cinema-popup-addr"><i class="ti ti-map-pin"></i>${escapeHTML(cinema.adresse)}</div>
         <div class="cinema-popup-chips">
           <span class="chip chip-dist"><i class="ti ti-walk"></i>${PLACES.formatDist(cinema.dist)}</span>
           <span class="chip ${ouvertClass}">${ouvertLabel}</span>
         </div>
         <div class="cinema-popup-actions">
-          <button class="btn-nav" onclick="window.open('${PLACES.getWazeUrl(cinema)}','_blank')">
+          <button class="btn-nav" onclick="window.open(${argJS(PLACES.getWazeUrl(cinema))},'_blank')">
             <i class="ti ti-map-2"></i> Waze
           </button>
-          <button class="btn-nav btn-nav-primary" onclick="window.open('${PLACES.getMapsUrl(cinema)}','_blank')">
+          <button class="btn-nav btn-nav-primary" onclick="window.open(${argJS(PLACES.getMapsUrl(cinema))},'_blank')">
             <i class="ti ti-navigation"></i> Y aller
           </button>
         </div>
@@ -1222,25 +1223,26 @@
           if (tmdbResults.length) {
             const poster = TMDB.posterUrl(tmdbResults[0].poster_path, 'w92');
             tmdbId = tmdbResults[0].id;
-            if (poster) posterHtml = `<img src="${poster}" alt="${titre}" style="width:100%;height:100%;object-fit:cover;" />`;
+            if (poster) posterHtml = `<img src="${escapeHTML(poster)}" alt="${escapeHTML(titre)}" style="width:100%;height:100%;object-fit:cover;" />`;
           }
         } catch(e) {}
 
         const horairesBtnToday = seancesToday.map(s =>
-          `<button class="seance-pill" onclick="openReservation('${titre.replace(/'/g,"\'")}','${cinema.nom.replace(/'/g,"\'")}','${s.heure}')">${s.heure}${s.version ? ` <span style="font-size:10px;opacity:0.7;">${s.version}</span>` : ''}</button>`
+          `<button class="seance-pill" onclick="openReservation(${argJS(titre)},${argJS(cinema.nom)},${argJS(s.heure)})">${escapeHTML(s.heure)}${s.version ? ` <span style="font-size:10px;opacity:0.7;">${escapeHTML(s.version)}</span>` : ''}</button>`
         ).join('');
         const horairesBtnTomorrow = seancesTomorrow.map(s =>
-          `<button class="seance-pill" onclick="openReservation('${titre.replace(/'/g,"\'")}','${cinema.nom.replace(/'/g,"\'")}','${s.heure}')">${s.heure}${s.version ? ` <span style="font-size:10px;opacity:0.7;">${s.version}</span>` : ''}</button>`
+          `<button class="seance-pill" onclick="openReservation(${argJS(titre)},${argJS(cinema.nom)},${argJS(s.heure)})">${escapeHTML(s.heure)}${s.version ? ` <span style="font-size:10px;opacity:0.7;">${escapeHTML(s.version)}</span>` : ''}</button>`
         ).join('');
 
+        const cinemaClic = {id:cinema.id,nom:cinema.nom,adresse:cinema.adresse,location:cinema.location,dist:cinema.dist,ouvert:cinema.ouvert};
         const clickFn = tmdbId
-          ? `openFilmPopup(${tmdbId}, ${JSON.stringify({id:cinema.id,nom:cinema.nom,adresse:cinema.adresse,location:cinema.location,dist:cinema.dist,ouvert:cinema.ouvert}).replace(/"/g,"'")})`
-          : `openFilmPopupByTitle('${titre.replace(/'/g,"\'")}', ${JSON.stringify({id:cinema.id,nom:cinema.nom,adresse:cinema.adresse,location:cinema.location,dist:cinema.dist,ouvert:cinema.ouvert}).replace(/"/g,"'")})`;
+          ? `openFilmPopup(${tmdbId}, ${argJS(cinemaClic)})`
+          : `openFilmPopupByTitle(${argJS(titre)}, ${argJS(cinemaClic)})`;
 
         return `<div class="cinema-popup-film-row">
           <div class="cinema-popup-film-poster" style="cursor:pointer;" onclick="${clickFn}">${posterHtml}</div>
           <div class="cinema-popup-film-info">
-            <div class="cinema-popup-film-title" style="cursor:pointer;" onclick="${clickFn}">${titre}</div>
+            <div class="cinema-popup-film-title" style="cursor:pointer;" onclick="${clickFn}">${escapeHTML(titre)}</div>
             ${hToday.length ? `<div style="margin-bottom:4px;"><span style="font-size:10px;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.3px;margin-right:6px;">${foundDate === todayStr ? "Aujourd'hui" : foundDate === tomorrowStr ? "Demain" : new Date(foundDate+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</span><div class="cinema-popup-film-horaires">${horairesBtnToday}</div></div>` : ''}
             ${hTomorrow.length ? `<div><span style="font-size:10px;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.3px;margin-right:6px;">Demain</span><div class="cinema-popup-film-horaires">${horairesBtnTomorrow}</div></div>` : ''}
             ${!hToday.length && !hTomorrow.length ? `<span style="font-size:12px;color:var(--gray-400);">Pas de séance trouvée</span>` : ''}
