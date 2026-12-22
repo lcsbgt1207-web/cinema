@@ -14,8 +14,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // CORS : seulement les sites autorisés (variable CORS_ORIGINS, séparés par des virgules).
-// Sur omen, le navigateur appelle /api depuis le même site (nginx), donc aucune origine externe n'est requise.
-const CORS_ORIGINS = (process.env.CORS_ORIGINS || 'http://localhost:8081,http://127.0.0.1:8081,http://localhost:3000')
+// Le navigateur appelle /api depuis le même site (nginx) : par défaut, aucune origine externe n'est autorisée.
+const CORS_ORIGINS = (process.env.CORS_ORIGINS || '')
   .split(',').map(o => o.trim()).filter(Boolean);
 app.use(cors({ origin: CORS_ORIGINS }));
 app.use(express.json());
@@ -652,6 +652,32 @@ app.get('/api/imdb-synopsis', async (req, res) => {
     return res.json({ source: 'unavailable', imdbId: resolvedId || '', synopsis: '' });
   } catch (error) {
     return res.json({ source: 'imdb-synopsis-error', message: error?.message || String(error), imdbId: '', synopsis: '' });
+  }
+});
+
+// Relais TMDB : le site appelle cette route et le backend ajoute la clé.
+// Seules les pages et les options utilisées par le site sont acceptées.
+const TMDB_RELAY_PATH = /^(?:movie\/(?:now_playing|upcoming|popular|top_rated|\d+)|search\/movie)$/;
+const TMDB_RELAY_PARAMS = ['language', 'region', 'page', 'query', 'year', 'include_adult', 'append_to_response'];
+
+app.get('/api/tmdb/*', async (req, res) => {
+  const tmdbPath = req.params[0];
+  if (!TMDB_RELAY_PATH.test(tmdbPath)) return res.status(404).json({ error: 'Route TMDB non autorisée' });
+  if (!TMDB_API_KEY) return res.status(503).json({ error: 'TMDB_API_KEY manquante côté serveur' });
+
+  const params = new URLSearchParams({ api_key: TMDB_API_KEY });
+  for (const name of TMDB_RELAY_PARAMS) {
+    if (typeof req.query[name] === 'string') params.set(name, req.query[name]);
+  }
+
+  try {
+    const response = await fetch(`${TMDB_BASE_URL}/${tmdbPath}?${params}`, { signal: AbortSignal.timeout(10000) });
+    const data = await response.json();
+    if (response.ok) res.set('Cache-Control', 'public, max-age=3600');
+    return res.status(response.status).json(data);
+  } catch {
+    // Pas de détail de l'erreur : l'adresse appelée contient la clé.
+    return res.status(502).json({ error: 'TMDB injoignable' });
   }
 });
 

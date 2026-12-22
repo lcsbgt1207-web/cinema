@@ -18,7 +18,7 @@ const FR_CACHE_PATH = path.join(DATA_DIR, 'imdb-synopsis-fr-cache.json');
 const TRANSLATION_CACHE_PATH = path.join(DATA_DIR, 'translation-cache.json');
 const LETTERBOXD_PATH = path.join(DATA_DIR, 'letterboxd-films.json');
 
-const TMDB_API_KEY = process.env.TMDB_API_KEY || process.env.VITE_TMDB_API_KEY || '16d984ea5d9a771088779b56497e0890';
+const TMDB_API_KEY = process.env.TMDB_API_KEY || process.env.VITE_TMDB_API_KEY || '';
 const OMDB_API_KEY = process.env.OMDB_API_KEY || process.env.VITE_OMDB_API_KEY || '';
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
 

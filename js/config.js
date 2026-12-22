@@ -4,8 +4,6 @@
 
 const CONFIG = {
   GOOGLE_API_KEY: 'AIzaSyAx4ILK4VPFvYxaZX-HwpUPMEOpkQLJEmE',
-  TMDB_API_KEY:   '16d984ea5d9a771088779b56497e0890',
-  TMDB_BASE_URL:  'https://api.themoviedb.org/3',
   TMDB_IMG_BASE:  'https://image.tmdb.org/t/p/w500',
   TMDB_IMG_LARGE: 'https://image.tmdb.org/t/p/w780',
   OMDB_BASE_URL:   'https://www.omdbapi.com/',
@@ -29,6 +27,9 @@ const CONFIG = {
     large: 80
   }
 };
+
+// TMDB passe par notre backend, qui ajoute la clé : elle n'est jamais envoyée au navigateur.
+CONFIG.TMDB_BASE_URL = `${CONFIG.BACKEND_BASE_URL}/api/tmdb`;
 
 // Rend la config disponible aussi via window.CONFIG pour les pages inline.
 if (typeof window !== 'undefined') window.CONFIG = CONFIG;
