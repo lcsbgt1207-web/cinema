@@ -158,7 +158,7 @@
 </div>
 
 <script src="js/securite.js?v=1"></script>
-<script src="js/config.js?v=2"></script>
+<script src="js/config.js?v=7"></script>
 <script src="js/tmdb.js?v=2"></script>
 <script src="js/places.js?v=2"></script>
 <script src="js/pagination.js?v=2"></script>
@@ -385,7 +385,7 @@
 
   // ── LOCALISATION & SÉANCES ──────────────────────────────────────
 
-  const BACKEND = 'https://cinepro-api-production.up.railway.app';
+  const BACKEND = CONFIG.SEANCES_API_BASE_URL;
 
   function initBanniere() {
     const lat = localStorage.getItem('cinepro_user_lat');

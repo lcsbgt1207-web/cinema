@@ -661,6 +661,17 @@ app.get('/api/films-letterboxd', (req, res) => {
   res.json(JSON.parse(fs.readFileSync(filePath, 'utf-8')));
 });
 
+// Contrôle au démarrage : écrit dans le journal si TMDB accepte la clé, sans jamais l'afficher.
+async function checkTmdbKey() {
+  if (!TMDB_API_KEY) return 'absente';
+  try {
+    const response = await fetch(`${TMDB_BASE_URL}/configuration?api_key=${TMDB_API_KEY}`, { signal: AbortSignal.timeout(10000) });
+    return response.ok ? 'valide' : `refusée (HTTP ${response.status})`;
+  } catch {
+    return 'non vérifiée, TMDB injoignable';
+  }
+}
+
 app.listen(PORT, () => {
   console.log('======================================');
   console.log(`Backend CinéProche lancé sur http://localhost:${PORT}`);
@@ -669,3 +680,5 @@ app.listen(PORT, () => {
   console.log('Garde cette fenêtre Git Bash ouverte pour laisser API active.');
   console.log('======================================');
 });
+
+console.log(`Clé TMDB : ${await checkTmdbKey()}`);
