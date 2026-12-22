@@ -673,7 +673,6 @@ async function checkTmdbKey() {
 }
 
 app.listen(PORT, () => {
-  checkTmdbKey().then((etat) => console.log(`Clé TMDB : ${etat}`));
   console.log('======================================');
   console.log(`Backend CinéProche lancé sur http://localhost:${PORT}`);
   console.log(`API Letterboxd : http://localhost:${PORT}/api/films-letterboxd`);
@@ -681,3 +680,5 @@ app.listen(PORT, () => {
   console.log('Garde cette fenêtre Git Bash ouverte pour laisser API active.');
   console.log('======================================');
 });
+
+console.log(`Clé TMDB : ${await checkTmdbKey()}`);
