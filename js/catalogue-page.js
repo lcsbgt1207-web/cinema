@@ -5,7 +5,7 @@
 const STATIC_CATALOGUE = FILMS.filter(f => f && !f.isMock);
 let catalogue = [];
 let catalogueMode = 'nearby';
-const CATALOGUE_BACKEND_BASE_URL = (window.CONFIG && CONFIG.BACKEND_BASE_URL) || 'https://cinepro-api-yal8.onrender.com';
+const CATALOGUE_BACKEND_BASE_URL = window.CONFIG?.BACKEND_BASE_URL || '';
 const LETTERBOXD_API_URL = `${CATALOGUE_BACKEND_BASE_URL}/api/films-letterboxd`;
 const IMDB_SYNOPSIS_API_URL = `${CATALOGUE_BACKEND_BASE_URL}/api/imdb-synopsis`;
 const CATALOGUE_RECENT_MONTHS_LIMIT = 12;
