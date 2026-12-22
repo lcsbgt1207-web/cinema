@@ -14,8 +14,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // CORS : seulement les sites autorisés (variable CORS_ORIGINS, séparés par des virgules).
-// Sur omen, le navigateur appelle /api depuis le même site (nginx), donc aucune origine externe n'est requise.
-const CORS_ORIGINS = (process.env.CORS_ORIGINS || 'http://localhost:8081,http://127.0.0.1:8081,http://localhost:3000')
+// Le navigateur appelle /api depuis le même site (nginx) : par défaut, aucune origine externe n'est autorisée.
+const CORS_ORIGINS = (process.env.CORS_ORIGINS || '')
   .split(',').map(o => o.trim()).filter(Boolean);
 app.use(cors({ origin: CORS_ORIGINS }));
 app.use(express.json());
