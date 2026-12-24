@@ -52,8 +52,8 @@ const RECHERCHE_AGENDA = (function () {
         return;
       }
       document.getElementById('search-results').innerHTML = films.map(ligne).join('');
-    } catch (erreur) {
-      console.warn('[Agenda] Recherche impossible :', erreur);
+    } catch (error) {
+      console.warn('[Agenda] Recherche impossible :', error);
       if (monNumero === numero) message('ti-alert-circle', 'Recherche indisponible, réessayez dans un instant');
     }
   }
