@@ -162,14 +162,14 @@
       <i class="ti ti-current-location"></i> Ma position
     </button>
   </div>
-  <div class="bascule" role="group" aria-label="Type de recherche">
+  <fieldset class="bascule" aria-label="Type de recherche">
     <button type="button" id="btn-mode-lieu" onclick="setMode('lieu')">Un lieu</button>
     <button type="button" id="btn-mode-film" onclick="setMode('film')">Un film</button>
-  </div>
+  </fieldset>
 
   <div class="resultats" id="resultats">
     <div class="resultats-tete">
-      <h2 class="results-info" id="results-info" aria-live="polite"></h2>
+      <h2 class="results-info" id="results-info" aria-live="polite">Cinémas</h2>
       <div class="radius-wrap" id="radius-wrap">
         <label for="radius-slider">Rayon</label>
         <input type="range" class="radius-slider" id="radius-slider"
@@ -184,10 +184,10 @@
     <div class="view" id="view-lieu">
       <section class="panneau-carte nuit" aria-label="Carte des cinémas proches">
         <div class="carte-tete">
-          <div class="bascule" role="group" aria-label="Affichage de la carte">
+          <fieldset class="bascule" aria-label="Affichage de la carte">
             <button type="button" class="active" id="btn-orbites" aria-pressed="true" onclick="choisirCarte('orbites')">Orbites</button>
             <button type="button" id="btn-plan" aria-pressed="false" onclick="choisirCarte('plan')">Plan</button>
-          </div>
+          </fieldset>
           <span class="results-map-summary" id="map-summary">Recherche en attente</span>
         </div>
         <div class="orbites" id="orbites"></div>

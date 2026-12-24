@@ -78,11 +78,11 @@
   </div>
 
   <!-- Toolbar filtres -->
-  <div class="genres" id="genres" role="group" aria-label="Genre"></div>
+  <fieldset class="genres" id="genres" aria-label="Genre"></fieldset>
   <div class="toolbar">
     <div class="toolbar-search">
       <i class="ti ti-search"></i>
-      <input type="text" id="search-input" aria-label="Ville ou adresse" placeholder="Ville ou adresse" oninput="scheduleCatalogueLocationSearch()" onkeydown="handleCatalogueSearchKey(event)" autocomplete="street-address" />
+      <input type="text" id="search-input" aria-label="Ville ou adresse" placeholder="Ville ou adresse" oninput="scheduleCatalogueLocationSearch()" onkeydown="handleCatalogueSearchKey(event)" autocomplete="address-line1" />
     </div>
     <button type="button" class="catalogue-search-btn" id="catalogue-search-btn" onclick="submitCatalogueLocationSearch()">
       <i class="ti ti-search"></i><span>Rechercher</span>
@@ -118,7 +118,7 @@
       <option value="30">Rayon : 30 km</option>
       <option value="50">Rayon : 50 km</option>
     </select>
-    <select class="filter-select" id="catalogue-mode-filter" hidden onchange="setCatalogueMode(this.value)" title="Le Catalogue affiche maintenant les meilleurs films projetés près de vous.">
+    <select class="filter-select" id="catalogue-mode-filter" aria-label="Films affichés" hidden onchange="setCatalogueMode(this.value)" title="Le Catalogue affiche maintenant les meilleurs films projetés près de vous.">
       <option value="nearby" selected>Films proches</option>
     </select>
     <span class="toolbar-count" id="count-label" hidden></span>
