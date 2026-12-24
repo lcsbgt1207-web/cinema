@@ -61,19 +61,12 @@
     .result-film-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 14px; }
     .result-film-name { font-family: var(--font-display); font-weight: 600; font-size: 26px; line-height: 1.1; }
     .result-film-meta { font-size: 14px; color: var(--gray-500); margin-top: 2px; }
-    .avail-today, .avail-other { font-size: 14px; font-weight: 600; padding: 3px 10px; border-radius: 4px; }
-    .avail-today { background: var(--green-bg); color: var(--green); }
-    .avail-other { background: var(--amber-bg); color: var(--amber); }
-    .result-section-label { margin: 14px 0 8px; font-size: 14px; font-weight: 600; color: var(--gray-500); }
-    .pas-de-seance { margin-top: 10px; font-size: 15px; color: var(--gray-500); }
-    .result-horaires, .other-day-horaires { display: flex; flex-wrap: wrap; gap: 8px; }
-    .h-btn, .h-btn-sm { min-height: 44px; padding: 0 14px; border: 1px solid var(--gray-300); border-radius: 4px; background: none; color: var(--black); font-size: 15px; font-weight: 600; }
-    .h-btn:hover, .h-btn-sm:hover, .h-btn.done, .h-btn-sm.done { background: var(--or); border-color: var(--or); color: var(--nuit); }
-    .h-btn.done, .h-btn-sm.done { cursor: default; }
-    .other-days { display: flex; flex-direction: column; gap: 10px; }
-    .other-day-row { display: flex; align-items: center; gap: 8px 16px; }
-    .other-day-label { min-width: 64px; font-size: 15px; font-weight: 600; }
-    .other-day-label i { display: none; }
+    .heure-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 14px; }
+    .heure-form label { font-size: 14px; font-weight: 600; color: var(--gray-500); }
+    .heure-form input { display: block; min-height: 44px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--gray-300); border-radius: 4px; background: none; color: var(--black); font: inherit; font-size: 16px; }
+    .h-btn { min-height: 44px; padding: 0 14px; border: 1px solid var(--gray-300); border-radius: 4px; background: none; color: var(--black); font-size: 15px; font-weight: 600; }
+    .h-btn:hover, .h-btn.done { background: var(--or); border-color: var(--or); color: var(--nuit); }
+    .h-btn.done { cursor: default; }
 
     @media (max-width: 900px) {
       .agenda-grid { grid-template-columns: 1fr; margin-top: 24px; }
@@ -132,7 +125,7 @@
   <div class="popup search-popup jour">
     <div class="search-popup-bar">
       <i class="ti ti-search"></i>
-      <input type="text" id="search-input" aria-label="Rechercher un film" placeholder="Rechercher un film" oninput="doSearch()" />
+      <input type="text" id="search-input" aria-label="Rechercher un film" placeholder="Rechercher un film" />
       <button aria-label="Fermer" onclick="closeSearch()"><i class="ti ti-x"></i></button>
     </div>
     <div class="search-popup-context">
@@ -140,7 +133,7 @@
       Ajout pour : <strong id="context-day"></strong>
     </div>
     <div class="search-popup-results" id="search-results">
-      <div class="search-hint"><i class="ti ti-movie"></i>Tapez le nom d'un film pour voir les séances disponibles</div>
+      <div class="search-hint"><i class="ti ti-movie"></i>Tapez le nom d’un film pour l’ajouter à ce jour</div>
     </div>
   </div>
 </div>
@@ -152,22 +145,11 @@
 
 <script src="js/securite.js?v=1"></script>
 <script src="js/lune.js?v=1"></script>
+<script src="js/config.js?v=8"></script>
+<script src="js/tmdb.js?v=8"></script>
 <script src="js/data.js?v=8"></script>
 <script>
   const DAYS_FR = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
-  const COLOR_MAP = { 0:'c1', 1:'c2', 2:'c3', 3:'c4', 4:'c5', 5:'c1' };
-
-  // Films agenda (avec séances par jour 0=lun…6=dim)
-  const AGENDA_FILMS = FILMS.filter(f => f.badge !== null).map((f, i) => ({
-    ...f,
-    color: Object.values(COLOR_MAP)[i % 5],
-    jours: f.cinemas[0] ? {
-      0: f.cinemas[0].seances["Aujourd'hui"] || [],
-      2: f.cinemas[0].seances['Demain'] || [],
-      4: f.cinemas[1] ? (f.cinemas[1].seances["Aujourd'hui"] || []) : [],
-      6: f.cinemas[0].seances["Aujourd'hui"] || []
-    } : {}
-  }));
 
   let weekOffset = 0;
   let agenda = {};
@@ -211,7 +193,7 @@
     activeDayIdx = dayIdx;
     document.getElementById('context-day').textContent = label;
     document.getElementById('search-input').value = '';
-    document.getElementById('search-results').innerHTML = '<div class="search-hint"><i class="ti ti-movie"></i>Tapez le nom d\'un film pour voir les séances disponibles</div>';
+    RECHERCHE_AGENDA.accueil();
     document.getElementById('search-overlay').classList.add('open');
     document.body.style.overflow = 'hidden';
     setTimeout(() => document.getElementById('search-input').focus(), 60);
@@ -222,38 +204,6 @@
     document.body.style.overflow = '';
   }
   function closeSearchOnBg(e) { if (e.target===document.getElementById('search-overlay')) closeSearch(); }
-
-  function doSearch() {
-    const q = document.getElementById('search-input').value.trim().toLowerCase();
-    const res = document.getElementById('search-results');
-    if (!q) { res.innerHTML = '<div class="search-hint"><i class="ti ti-movie"></i>Tapez le nom d\'un film pour voir les séances disponibles</div>'; return; }
-    const matches = AGENDA_FILMS.filter(f => f.titre.toLowerCase().includes(q));
-    if (!matches.length) { res.innerHTML = '<div class="search-hint"><i class="ti ti-mood-sad"></i>Aucun film trouvé pour cette recherche</div>'; return; }
-    const mon = getMonday(weekOffset);
-    res.innerHTML = matches.map(f => {
-      const todayH = f.jours[activeDayIdx]||[];
-      const otherDays = Object.entries(f.jours).filter(([d])=>Number.parseInt(d)!==activeDayIdx&&(f.jours[Number.parseInt(d)]||[]).length>0);
-      const hasToday = todayH.length>0;
-      const badge = hasToday ? `<span class="avail-today">Disponible aujourd'hui</span>` : `<span class="avail-other">Autre(s) jour(s)</span>`;
-      const todaySection = hasToday
-        ? `<div class="result-section-label">Séances ce jour</div><div class="result-horaires">${todayH.map(h=>{const done=isAdded(activeDayIdx,f.id,h);return`<button class="h-btn ${done?'done':''}" onclick="addToDay(${activeDayIdx},${f.id},'${h}',this)" ${done?'disabled':''}>${h}${done?' ✓':''}</button>`;}).join('')}</div>`
-        : `<div class="pas-de-seance">Pas de séance ce jour dans votre secteur.</div>`;
-      const otherSection = otherDays.length
-        ? `<div class="result-section-label">Ajouter un autre jour</div><div class="other-days">${otherDays.map(([di,horaires])=>{const idx=Number.parseInt(di);const date=new Date(mon);date.setDate(mon.getDate()+idx);return`<div class="other-day-row"><span class="other-day-label"><i class="ti ti-calendar"></i>${DAYS_FR[idx]} ${date.getDate()}</span><div class="other-day-horaires">${(f.jours[idx]||[]).map(h=>{const done=isAdded(idx,f.id,h);return`<button class="h-btn-sm ${done?'done':''}" onclick="addToDay(${idx},${f.id},'${h}',this)" ${done?'disabled':''}>${h}${done?' ✓':''}</button>`;}).join('')}</div></div>`;}).join('')}</div>` : '';
-      return `<div class="result-film"><div class="result-film-head"><div class="result-film-info"><div class="result-film-name">${f.titre}</div><div class="result-film-meta">${f.genre} · ${f.duree} · ${f.cinemas[0]?.nom||''}</div></div>${badge}</div>${todaySection}${otherSection}</div>`;
-    }).join('');
-  }
-
-  function addToDay(dayIdx, filmId, heure, btn) {
-    if (isAdded(dayIdx, filmId, heure)) return;
-    if (!agenda[dayIdx]) agenda[dayIdx] = [];
-    const f = AGENDA_FILMS.find(f=>f.id===filmId);
-    if (!f) return;
-    agenda[dayIdx].push({ filmId, titre: f.titre, heure, color: f.color });
-    btn.classList.add('done'); btn.disabled = true; btn.textContent = heure+' ✓';
-    localStorage.setItem('cinepro_agenda', JSON.stringify(agenda));
-    renderAgenda();
-  }
 
   function removeSeance(dayIdx, si) {
     agenda[dayIdx].splice(si, 1);
@@ -276,5 +226,6 @@
   // Vérifier si déjà "connecté" (simplifié pour démo)
   if (localStorage.getItem('cinepro_loggedin')) login();
 </script>
+<script src="js/agenda-recherche.js?v=1"></script>
 </body>
 </html>
