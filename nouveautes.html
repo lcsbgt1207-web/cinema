@@ -158,6 +158,7 @@
 </div>
 
 <script src="js/securite.js?v=1"></script>
+<script src="js/seances.js?v=1"></script>
 <script src="js/config.js?v=8"></script>
 <script src="js/tmdb.js?v=8"></script>
 <script src="js/places.js?v=2"></script>
@@ -451,7 +452,9 @@
 
       // Étape 2 : pour chaque cinéma, récupérer l'ID AlloCiné puis les séances
       let toutesSeances = [];
-      await Promise.all(cinemas.slice(0, 5).map(async cinema => {
+      let reponses = 0;
+      const cinemasProches = cinemas.slice(0, 5);
+      await Promise.all(cinemasProches.map(async cinema => {
         try {
           // Chercher l'ID AlloCiné par nom
           const params = new URLSearchParams({ name: cinema.nom, lat: cinema.location.lat, lng: cinema.location.lng });
@@ -467,6 +470,7 @@
           const r2 = await fetch(`${BACKEND}/seances?id=${encodeURIComponent(allocineId)}&date=${today}`);
           if (!r2.ok) return;
           const data2 = await r2.json();
+          reponses++;
 
           // Structure réelle : {seances: [{title, showtimes: [{startsAt, diffusionVersion}]}]}
           const mot = titre.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
@@ -488,6 +492,14 @@
           }
         } catch {}
       }));
+
+      if (!reponses) {
+        zone.innerHTML = `<div style="color:#777;">${SEANCES_INDISPONIBLES} Vérifiez auprès des cinémas proches :</div>
+          <ul style="margin:8px 0 0;padding-left:18px;line-height:1.8;">
+            ${cinemasProches.map(c => `<li>${lienAllocineHTML(c.nom, c.nom)}</li>`).join('')}
+          </ul>`;
+        return;
+      }
 
       if (toutesSeances.length === 0) {
         zone.innerHTML = `<span style="color:#aaa;">Pas de séance trouvée pour <em>${escapeHTML(titre)}</em> près de chez vous.</span>`;

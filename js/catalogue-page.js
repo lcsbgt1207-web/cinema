@@ -671,12 +671,18 @@ async function runCatalogueLocationSearch(target = {}) {
 
     const returnedCount = Array.isArray(ranked) ? ranked.length : 0;
     if (!returnedCount) {
-      const restored = restoreStableCatalogueIfPossible(`Aucun nouveau film exploitable trouvé près de ${targetLabel}. Les anciens résultats sont conservés pour éviter un écran vide.`);
+      // Des cinémas trouvés, mais aucun reconnu par l'API des séances : c'est elle qui est indisponible.
+      const extraction = window.NEARBY_CATALOGUE_STATS?.extraction;
+      const seancesIndisponibles = extraction?.cinemasAnalysed > 0 && extraction.cinemasWithAllocineId === 0;
+      const messageIndisponible = `Séances indisponibles pour le moment : impossible de savoir quels films passent près de ${targetLabel}.`;
+      const restored = restoreStableCatalogueIfPossible(seancesIndisponibles
+        ? `${messageIndisponible} Les anciens résultats sont conservés.`
+        : `Aucun nouveau film exploitable trouvé près de ${targetLabel}. Les anciens résultats sont conservés pour éviter un écran vide.`);
       if (!restored) {
         catalogue = [];
         currentPage = 1;
         filterTable();
-        setCatalogueSearchStatus(`Aucun film proche trouvé près de ${targetLabel} pour ce rayon.`, 'warning');
+        setCatalogueSearchStatus(seancesIndisponibles ? messageIndisponible : `Aucun film proche trouvé près de ${targetLabel} pour ce rayon.`, 'warning');
       }
       return false;
     }
