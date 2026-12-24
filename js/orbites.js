@@ -19,22 +19,17 @@ const ORBITES = (function () {
 
   // Écarte un peu les points superposés en tournant sur leur orbite, sans changer la distance.
   function ecarter(points) {
+    const paires = points.flatMap((a, i) => points.slice(i + 1).map(b => [a, b]));
     for (let tour = 0; tour < 40; tour++) {
-      let bouge = false;
-      for (let i = 0; i < points.length; i++) {
-        for (let j = i + 1; j < points.length; j++) {
-          const a = points[i];
-          const b = points[j];
-          if (Math.hypot(a.x - b.x, a.y - b.y) >= 5) continue;
-          const sens = Math.sin(b.angle - a.angle) >= 0 ? 1 : -1;
-          a.angle -= sens * 0.05;
-          b.angle += sens * 0.05;
-          placer(a);
-          placer(b);
-          bouge = true;
-        }
-      }
-      if (!bouge) return;
+      const proches = paires.filter(([a, b]) => Math.hypot(a.x - b.x, a.y - b.y) < 5);
+      if (!proches.length) return;
+      proches.forEach(([a, b]) => {
+        const sens = Math.sin(b.angle - a.angle) >= 0 ? 1 : -1;
+        a.angle -= sens * 0.05;
+        b.angle += sens * 0.05;
+        placer(a);
+        placer(b);
+      });
     }
   }
 

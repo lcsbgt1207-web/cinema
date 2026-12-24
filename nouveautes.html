@@ -41,35 +41,13 @@
     @media (max-width: 1000px) { .films-grid { grid-template-columns: repeat(3, 1fr); } }
     @media (max-width: 768px) { .films-grid { grid-template-columns: repeat(2, 1fr); gap: 28px 16px; } .tabs { gap: 4px 24px; } .tab { font-size: 36px; } .loc-ligne span { flex: 1 1 240px; } }
   </style>
+  <script src="js/gabarit.js?v=1"></script>
 </head>
 <body>
 
 <div id="map-hidden"></div>
 
-<header class="site-header">
-  <div class="container">
-    <div class="header-inner">
-      <a href="index.html" class="logo" aria-label="CinéProche, accueil">
-        <svg viewBox="10 16 128 128" aria-hidden="true"><path class="croissant" d="M82.6 24.7A56 56 0 1 0 123.4 106.3A46 46 0 0 1 82.6 24.7Z"/><circle cx="106" cy="70" r="15" fill="#E3A545"/></svg>
-        <span class="logo-text">Ciné<span>proche</span></span>
-      </a>
-      <div class="header-right">
-        <nav class="nav" aria-label="Navigation principale">
-          <a href="nouveautes.html" class="active" aria-current="page">Nouveautés</a>
-          <a href="catalogue.html">Catalogue</a>
-          <a href="agenda.html">Mon agenda</a>
-          <a href="#contact">Contact</a>
-        </nav>
-        <button class="btn-menu-mobile" aria-label="Ouvrir le menu" onclick="this.closest('.header-inner').querySelector('.nav').classList.toggle('open')">
-          <i class="ti ti-menu-2"></i>
-        </button>
-        <a class="btn-user" href="profil.html" aria-label="Mon profil" title="Mon profil">
-          <i class="ti ti-user"></i>
-        </a>
-      </div>
-    </div>
-  </div>
-</header>
+<script>GABARIT.enTete('nouveautes.html');</script>
 
 
 <main class="container page-content">
@@ -100,64 +78,9 @@
   <div class="popup" id="film-popup"></div>
 </div>
 
-<!-- RÉSERVATION -->
-<div class="overlay" id="resa-overlay">
-  <div class="popup popup-etroite">
-    <div class="popup-tete">
-      <div class="popup-nom" id="resa-film"></div>
-      <div class="popup-detail"><i class="ti ti-building"></i><span id="resa-cinema"></span></div>
-    </div>
-    <div class="popup-corps">
-      <div class="popup-ligne"><i class="ti ti-clock"></i><span class="cle">Séance</span><span class="valeur" id="resa-heure"></span></div>
-      <div class="popup-ligne"><i class="ti ti-calendar"></i><span class="cle">Date</span><span class="valeur" id="resa-date"></span></div>
-    </div>
-    <div class="popup-pied">
-      <button class="btn btn-primary btn-large" onclick="confirmReservation()"><i class="ti ti-external-link"></i> Réserver sur AlloCiné</button>
-      <p class="popup-aide">Vous serez redirigé vers AlloCiné pour finaliser votre réservation.</p>
-      <button class="btn btn-secondary btn-large" onclick="closeResaOverlay()">Annuler</button>
-    </div>
-  </div>
-</div>
+<script>GABARIT.reservation();</script>
 
-<!-- RETOUR DE RÉSERVATION -->
-<div class="overlay" id="retour-overlay">
-  <div class="popup popup-etroite">
-    <div class="popup-tete popup-centre">
-      <svg width="52" height="52" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#E3A545"/></svg>
-      <div class="popup-nom">Réservation confirmée !</div>
-      <p class="popup-aide">Voulez-vous ajouter cette séance à votre agenda ?</p>
-    </div>
-    <div class="billet-souvenir nuit">
-      <div class="film" id="retour-film"></div>
-      <div class="cinema" id="retour-cinema"></div>
-      <dl>
-        <div><dt>Séance</dt><dd id="retour-heure"></dd></div>
-        <div><dt>Date</dt><dd>Aujourd'hui</dd></div>
-      </dl>
-    </div>
-    <div class="popup-pied">
-      <button class="btn btn-primary btn-large" id="btn-add-agenda" onclick="addToAgenda()"><i class="ti ti-calendar-plus"></i> Ajouter à mon agenda</button>
-      <button class="btn btn-secondary btn-large" onclick="closeRetourOverlay()">Fermer</button>
-    </div>
-  </div>
-</div>
-
-<footer class="site-footer nuit" id="contact">
-  <div class="container">
-    <svg viewBox="10 16 128 128" aria-hidden="true"><path class="croissant" d="M82.6 24.7A56 56 0 1 0 123.4 106.3A46 46 0 0 1 82.6 24.7Z"/><circle cx="106" cy="70" r="15" fill="#E3A545"/></svg>
-    <p>Vérifiez toujours l’horaire auprès du cinéma avant de partir.</p>
-    <a href="nouveautes.html">Nouveautés</a>
-    <a href="catalogue.html">Catalogue</a>
-    <a href="agenda.html">Mon agenda</a>
-  </div>
-</footer>
-
-<nav class="barre-mobile nuit" aria-label="Navigation rapide">
-  <a href="index.html"><i class="ti ti-home" aria-hidden="true"></i>Accueil</a>
-  <a href="resultats.html"><i class="ti ti-map-pin" aria-hidden="true"></i>Cinémas</a>
-  <a href="nouveautes.html" class="active" aria-current="page"><i class="ti ti-movie" aria-hidden="true"></i>Films</a>
-  <a href="agenda.html"><i class="ti ti-calendar" aria-hidden="true"></i>Agenda</a>
-</nav>
+<script>GABARIT.pied('nouveautes.html');</script>
 
 <script src="js/securite.js?v=1"></script>
 <script src="js/lune.js?v=1"></script>
