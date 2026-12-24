@@ -15,6 +15,12 @@
     if (element) element.textContent = text;
   }
 
+  // Le texte de la note garde son format ; la lune se lit sur le premier nombre trouvé.
+  function noteAvecLune(texte, max) {
+    const valeur = Number.parseFloat(String(texte ?? '').replace(',', '.'));
+    return `<span class="note-lune">${luneNoteSVG(valeur, max, 20)}${escapeHtml(String(texte ?? '').replace('.', ','))}</span>`;
+  }
+
   function updateTableHeaders(nearbyMode) {
     const headers = {
       lb: document.getElementById('header-lb'),
@@ -70,7 +76,7 @@
 
     return `
       <tr onclick="openCatalogueFilmPopup(${argJS(id)})">
-        <td><button class="fav-btn ${favs.has(id) ? 'active' : ''}" onclick="event.stopPropagation(); toggleFav(${argJS(id)}, this)">
+        <td><button aria-label="Favori" class="fav-btn ${favs.has(id) ? 'active' : ''}" onclick="event.stopPropagation(); toggleFav(${argJS(id)}, this)">
           <i class="ti ti-bookmark"></i></button></td>
         <td class="td-title">
           <div class="film-cell">
@@ -84,15 +90,15 @@
           </div>
         </td>
         <td class="td-real">${escapeHtml(film.real)}</td>
-        <td><span class="genre-pill">${escapeHtml(film.genre)}</span></td>
+        <td class="td-genre">${escapeHtml(film.genre)}</td>
         ${nearbyMode ? `
-          <td class="td-note sep-left"><span class="nearby-note-main">${escapeHtml(formatNearbyBestNote(film))}</span></td>
-          <td class="td-source"><span class="nearby-source-pill">${escapeHtml(getNearbyRatingSource(film))}</span></td>
-          <td class="td-cinema"><span class="nearby-cinema-pill"><i class="ti ti-map-pin"></i>${escapeHtml(getNearbyCinemaLabel(film))}</span></td>
+          <td class="td-note">${noteAvecLune(formatNearbyBestNote(film), 10)}</td>
+          <td class="td-source">${escapeHtml(getNearbyRatingSource(film))}</td>
+          <td class="td-cinema">${escapeHtml(getNearbyCinemaLabel(film))}</td>
         ` : `
-          <td class="td-note sep-left"><span class="note note-lb">${escapeHtml(formatClassicRating(film.lb, ' ★'))}</span></td>
-          <td class="td-note"><span class="note note-imdb">${escapeHtml(formatImdbNote(film))}</span></td>
-          <td class="td-note"><span class="note note-sc">${escapeHtml(formatClassicRating(film.sc))}</span></td>
+          <td class="td-note">${noteAvecLune(formatClassicRating(film.lb), 5)}</td>
+          <td class="td-note">${noteAvecLune(formatImdbNote(film), 10)}</td>
+          <td class="td-note">${noteAvecLune(formatClassicRating(film.sc), 10)}</td>
         `}
         <td class="td-year">${escapeHtml(film.annee || '—')}</td>
       </tr>`;
@@ -121,12 +127,12 @@
     bottom.innerHTML = `
       <div class="page-state">Page ${currentPage} sur ${totalPages}</div>
       <div class="pagination-controls">
-        <button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="changePage(${currentPage - 1})"><i class="ti ti-chevron-left"></i></button>
+        <button class="page-btn" aria-label="Page précédente" ${currentPage === 1 ? 'disabled' : ''} onclick="changePage(${currentPage - 1})"><i class="ti ti-chevron-left"></i></button>
         ${pages.map(page => page === 'ellipsis'
           ? '<span class="page-ellipsis">…</span>'
           : `<button class="page-btn ${page === currentPage ? 'active' : ''}" onclick="changePage(${page})">${page}</button>`
         ).join('')}
-        <button class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} onclick="changePage(${currentPage + 1})"><i class="ti ti-chevron-right"></i></button>
+        <button class="page-btn" aria-label="Page suivante" ${currentPage === totalPages ? 'disabled' : ''} onclick="changePage(${currentPage + 1})"><i class="ti ti-chevron-right"></i></button>
       </div>
       <select class="page-size-select" onchange="changePageSize(this.value)">
         <option value="8" ${pageSize === 8 ? 'selected' : ''}>8 par page</option>

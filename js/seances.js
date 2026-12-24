@@ -9,7 +9,7 @@ function allocineSearchUrl(query) {
 
 // Lien vers la recherche AlloCiné du cinéma (ou du film).
 function lienAllocineHTML(query, label) {
-  return `<a href="${escapeHTML(allocineSearchUrl(query))}" target="_blank" rel="noopener" style="color:var(--black);font-weight:500;">${escapeHTML(label)}</a>`;
+  return `<a href="${escapeHTML(allocineSearchUrl(query))}" target="_blank" rel="noopener" class="lien-allocine">${escapeHTML(label)}</a>`;
 }
 
 // Vrai si l'API des séances a répondu vide parce que toutes ses demandes ont échoué.

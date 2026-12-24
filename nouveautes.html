@@ -4,54 +4,42 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nouveautés — CinéProche</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/style.css?v=6.0.0" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
   <style>
-    .page-content { padding: 0 0 48px; }
-    #map-hidden { width:1px; height:1px; position:absolute; top:-9999px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px 48px; align-items: baseline; }
+    .tab { border: 0; background: none; min-height: 48px; font-family: var(--font-display); font-weight: 500; font-size: clamp(38px, 5vw, 68px); line-height: 1.1; letter-spacing: -0.01em; color: var(--gray-400); transition: color var(--transition), box-shadow var(--transition); }
+    .tab:hover { color: var(--black); }
+    .tab.active { color: var(--black); box-shadow: inset 0 -3px 0 var(--or); }
+    .page-header { align-items: baseline; }
 
-    .films-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 24px 0; }
-    @media (max-width: 1000px) { .films-grid { grid-template-columns: repeat(3, 1fr); } }
-    @media (max-width: 700px)  { .films-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 400px)  { .films-grid { grid-template-columns: 1fr; } }
+    .loc-banner { margin-bottom: 32px; }
+    .loc-ligne { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; color: var(--gray-500); }
+    .loc-ligne > i { font-size: 20px; }
+    .loc-ligne span { flex: 0 1 auto; }
+    .loc-ligne .btn { min-height: 44px; }
 
-    .film-card { border: 0.5px solid var(--gray-200); border-radius: var(--radius-lg); overflow: hidden; cursor: pointer; transition: border-color 0.2s, transform 0.18s, box-shadow 0.18s; background: var(--white); opacity: 0; animation: fadeUp 0.4s ease forwards; }
-    .film-card:hover { border-color: var(--gray-300); transform: translateY(-3px); box-shadow: var(--shadow-md); }
-    .film-poster { width: 100%; aspect-ratio: 2/3; position: relative; overflow: hidden; background: var(--gray-100); }
-    .film-poster img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+    .films-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 44px 28px; }
+    .film-card { cursor: pointer; min-width: 0; animation: fadeUp 0.4s ease both; }
+    .film-poster { aspect-ratio: 2 / 3; border-radius: 3px; overflow: hidden; background: var(--gray-100); }
+    .film-poster img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s cubic-bezier(.2, .8, .2, 1); }
     .film-card:hover .film-poster img { transform: scale(1.03); }
-    .film-poster-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
-    .film-poster-placeholder i { font-size: 40px; color: var(--gray-300); }
-    .film-poster-badge { position: absolute; top: 10px; left: 10px; }
-    .film-note-overlay { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.7); color: #fff; font-size: 11px; font-weight: 500; padding: 3px 7px; border-radius: 5px; }
-    .film-card-info { padding: 13px 15px 15px; border-top: 0.5px solid var(--gray-200); }
-    .film-card-title { font-size: 14px; font-weight: 500; color: var(--black); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .film-card-meta { font-size: 12px; color: var(--gray-500); }
+    .film-poster-placeholder { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 40px; color: var(--gray-300); }
+    .film-card-title { margin-top: 14px; font-weight: 600; line-height: 1.3; }
+    .film-card:hover .film-card-title { text-decoration: underline; text-underline-offset: 3px; }
+    .film-card-meta { margin-top: 4px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--gray-500); }
+    .skeleton-poster { aspect-ratio: 2 / 3; }
+    .skeleton-title { height: 18px; margin-top: 14px; width: 80%; }
+    .skeleton-meta { height: 14px; margin-top: 8px; width: 50%; }
+    .grille-message { grid-column: 1 / -1; }
 
-    .skeleton { background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-50) 50%, var(--gray-100) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: var(--radius-md); }
-    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-    .skeleton-card { border: 0.5px solid var(--gray-200); border-radius: var(--radius-lg); overflow: hidden; }
-    .skeleton-poster { aspect-ratio: 2/3; }
-    .skeleton-info { padding: 13px 15px 15px; }
-    .skeleton-title { height: 16px; margin-bottom: 8px; border-radius: 4px; }
-    .skeleton-meta { height: 12px; width: 60%; border-radius: 4px; }
+    .seances-proches { display: flex; flex-direction: column; gap: 18px; }
+    .seances-proches .cinema { font-weight: 600; margin-bottom: 8px; }
+    .cinemas-liens { margin: 8px 0 0; padding-left: 18px; line-height: 1.9; }
 
-    .tabs { display: flex; border: 0.5px solid var(--gray-200); border-radius: var(--radius-md); overflow: hidden; margin-top: 10px; }
-    .tab { font-size: 13px; padding: 8px 18px; cursor: pointer; border: none; background: none; color: var(--gray-500); border-right: 0.5px solid var(--gray-200); font-family: var(--font-main); transition: background var(--transition); }
-    .tab:last-child { border-right: none; }
-    .tab.active { background: var(--black); color: var(--white); }
-
-    /* Pagination harmonisée avec le Catalogue */
-    .catalogue-bottom { margin-top: 18px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-    .page-state { font-size: 13px; color: var(--gray-500); width: 100%; }
-    .pagination-controls { display: flex; align-items: center; gap: 8px; }
-    .page-btn { width: 38px; height: 38px; border: 0.5px solid var(--gray-200); border-radius: 8px; background: var(--white); color: var(--black); cursor:pointer; font-size: 13px; transition: all var(--transition); }
-    .page-btn:hover { border-color: var(--black); }
-    .page-btn.active { background: var(--black); color: var(--white); border-color: var(--black); }
-    .page-btn:disabled { opacity: .35; cursor: not-allowed; border-color: var(--gray-200); }
-    .page-ellipsis { height: 38px; min-width: 22px; display: inline-flex; align-items: center; justify-content: center; color: var(--gray-400); font-size: 14px; user-select: none; }
-    .page-size-select { height: 38px; border: 0.5px solid var(--gray-200); border-radius: 8px; padding: 0 34px 0 12px; background: var(--white); color: var(--gray-600); font-size: 13px; }
-
+    @media (max-width: 1000px) { .films-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 768px) { .films-grid { grid-template-columns: repeat(2, 1fr); gap: 28px 16px; } .tabs { gap: 4px 24px; } .tab { font-size: 36px; } .loc-ligne span { flex: 1 1 240px; } }
   </style>
 </head>
 <body>
@@ -61,50 +49,48 @@
 <header class="site-header">
   <div class="container">
     <div class="header-inner">
-      <a href="index.html" class="logo">
-        <div class="logo-icon"><i class="ti ti-movie"></i></div>
-        <span class="logo-text">Ciné<span>Proche</span></span>
+      <a href="index.html" class="logo" aria-label="CinéProche, accueil">
+        <svg viewBox="10 16 128 128" aria-hidden="true"><path class="croissant" d="M82.6 24.7A56 56 0 1 0 123.4 106.3A46 46 0 0 1 82.6 24.7Z"/><circle cx="106" cy="70" r="15" fill="#E3A545"/></svg>
+        <span class="logo-text">Ciné<span>proche</span></span>
       </a>
       <div class="header-right">
-        <nav class="nav">
-          <a href="nouveautes.html" class="active"><i class="ti ti-sparkles"></i><span>Nouveautés</span></a>
-          <a href="catalogue.html"><i class="ti ti-layout-grid"></i><span>Catalogue</span></a>
-          <a href="agenda.html"><i class="ti ti-calendar"></i><span>Mon agenda</span></a>
-          <a href="#contact"><i class="ti ti-mail"></i><span>Contact</span></a>
+        <nav class="nav" aria-label="Navigation principale">
+          <a href="nouveautes.html" class="active" aria-current="page">Nouveautés</a>
+          <a href="catalogue.html">Catalogue</a>
+          <a href="agenda.html">Mon agenda</a>
+          <a href="#contact">Contact</a>
         </nav>
-        <button class="btn-menu-mobile" onclick="this.closest('.header-inner').querySelector('.nav').classList.toggle('open')">
+        <button class="btn-menu-mobile" aria-label="Ouvrir le menu" onclick="this.closest('.header-inner').querySelector('.nav').classList.toggle('open')">
           <i class="ti ti-menu-2"></i>
         </button>
-        <button class="btn-user" onclick="window.location.href='agenda.html'"><i class="ti ti-user"></i></button>
+        <a class="btn-user" href="profil.html" aria-label="Mon profil" title="Mon profil">
+          <i class="ti ti-user"></i>
+        </a>
       </div>
     </div>
   </div>
 </header>
 
 
-<!-- ── BANNIÈRE LOCALISATION ── -->
-<div id="loc-banner" style="display:none; background:#f8f8f8; border-bottom:1px solid #e5e5e5; padding:10px 0;">
-  <div class="container" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-    <i class="ti ti-map-pin" style="color:#888; font-size:15px; flex-shrink:0;"></i>
-    <span style="font-size:13px; color:#555; flex:1;">Activez votre position pour voir les séances proches de chez vous.</span>
-    <button onclick="demanderPosition()" style="font-size:12px; font-weight:500; background:#111; color:#fff; border:none; border-radius:6px; padding:6px 14px; cursor:pointer; white-space:nowrap;">
-      <i class="ti ti-current-location"></i> Utiliser ma position
-    </button>
-    <button onclick="document.getElementById('loc-banner').style.display='none'" style="background:none; border:none; cursor:pointer; color:#aaa; font-size:18px; padding:0 4px; line-height:1;">×</button>
-  </div>
-</div>
-
 <main class="container page-content">
+  <h1 class="visually-hidden">Nouveautés</h1>
   <div class="page-header">
-    <div>
-      <div class="page-title">Nouveautés</div>
-      <div class="tabs">
-        <button class="tab active" id="tab-now"  onclick="switchTab('now')">À l'affiche</button>
-        <button class="tab"        id="tab-soon" onclick="switchTab('soon')">Prochainement</button>
-      </div>
+    <div class="tabs">
+      <button class="tab active" id="tab-now"  aria-pressed="true"  onclick="switchTab('now')">À l’affiche</button>
+      <button class="tab"        id="tab-soon" aria-pressed="false" onclick="switchTab('soon')">Prochainement</button>
     </div>
     <div class="page-count" id="films-count"></div>
   </div>
+
+  <div id="loc-banner" class="loc-banner" style="display:none">
+    <div class="loc-ligne">
+      <i class="ti ti-map-pin"></i>
+      <span>Activez votre position pour voir les séances proches de chez vous.</span>
+      <button class="btn btn-secondary" onclick="demanderPosition()">Utiliser ma position</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('loc-banner').style.display='none'">Plus tard</button>
+    </div>
+  </div>
+
   <div class="films-grid" id="films-grid"></div>
   <div id="films-pager"></div>
 </main>
@@ -114,55 +100,72 @@
   <div class="popup" id="film-popup"></div>
 </div>
 
-<!-- ── POPUP RÉSERVATION ── -->
+<!-- RÉSERVATION -->
 <div class="overlay" id="resa-overlay">
-  <div class="popup" style="max-width:420px;">
-    <div style="padding:20px 22px 16px;border-bottom:0.5px solid var(--gray-200);">
-      <div style="font-size:16px;font-weight:500;color:var(--black);margin-bottom:4px;" id="resa-film"></div>
-      <div style="font-size:13px;color:var(--gray-500);display:flex;align-items:center;gap:5px;"><i class="ti ti-building"></i><span id="resa-cinema"></span></div>
+  <div class="popup popup-etroite">
+    <div class="popup-tete">
+      <div class="popup-nom" id="resa-film"></div>
+      <div class="popup-detail"><i class="ti ti-building"></i><span id="resa-cinema"></span></div>
     </div>
-    <div style="padding:16px 22px;display:flex;flex-direction:column;gap:10px;border-bottom:0.5px solid var(--gray-200);">
-      <div style="display:flex;align-items:center;gap:12px;font-size:13px;"><i class="ti ti-clock" style="color:var(--gray-400);"></i><span style="color:var(--gray-500);min-width:70px;">Séance</span><span style="font-weight:500;" id="resa-heure"></span></div>
-      <div style="display:flex;align-items:center;gap:12px;font-size:13px;"><i class="ti ti-calendar" style="color:var(--gray-400);"></i><span style="color:var(--gray-500);min-width:70px;">Date</span><span style="font-weight:500;" id="resa-date"></span></div>
+    <div class="popup-corps">
+      <div class="popup-ligne"><i class="ti ti-clock"></i><span class="cle">Séance</span><span class="valeur" id="resa-heure"></span></div>
+      <div class="popup-ligne"><i class="ti ti-calendar"></i><span class="cle">Date</span><span class="valeur" id="resa-date"></span></div>
     </div>
-    <div style="padding:14px 22px;display:flex;flex-direction:column;gap:8px;">
-      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="confirmReservation()"><i class="ti ti-external-link"></i> Réserver sur AlloCiné</button>
-      <p style="font-size:11px;color:var(--gray-400);text-align:center;">Vous serez redirigé vers AlloCiné pour finaliser votre réservation.</p>
-      <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="closeResaOverlay()">Annuler</button>
+    <div class="popup-pied">
+      <button class="btn btn-primary btn-large" onclick="confirmReservation()"><i class="ti ti-external-link"></i> Réserver sur AlloCiné</button>
+      <p class="popup-aide">Vous serez redirigé vers AlloCiné pour finaliser votre réservation.</p>
+      <button class="btn btn-secondary btn-large" onclick="closeResaOverlay()">Annuler</button>
     </div>
   </div>
 </div>
 
-<!-- ── POPUP RETOUR ── -->
+<!-- RETOUR DE RÉSERVATION -->
 <div class="overlay" id="retour-overlay">
-  <div class="popup" style="max-width:420px;">
-    <div style="padding:24px 22px 16px;text-align:center;border-bottom:0.5px solid var(--gray-200);">
-      <div style="width:48px;height:48px;background:var(--green-bg);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;"><i class="ti ti-check" style="font-size:22px;color:var(--green);"></i></div>
-      <div style="font-size:16px;font-weight:500;color:var(--black);margin-bottom:4px;">Réservation confirmée !</div>
-      <div style="font-size:13px;color:var(--gray-500);">Voulez-vous ajouter cette séance à votre agenda ?</div>
+  <div class="popup popup-etroite">
+    <div class="popup-tete popup-centre">
+      <svg width="52" height="52" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#E3A545"/></svg>
+      <div class="popup-nom">Réservation confirmée !</div>
+      <p class="popup-aide">Voulez-vous ajouter cette séance à votre agenda ?</p>
     </div>
-    <div style="background:var(--black);padding:16px 22px;">
-      <div style="font-size:15px;font-weight:500;color:#fff;margin-bottom:2px;" id="retour-film"></div>
-      <div style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:10px;" id="retour-cinema"></div>
-      <div style="border-top:1px dashed rgba(255,255,255,0.2);margin-bottom:10px;"></div>
-      <div style="display:flex;gap:20px;">
-        <div><div style="font-size:10px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.4px;">Séance</div><div style="font-size:13px;font-weight:500;color:#fff;" id="retour-heure"></div></div>
-        <div><div style="font-size:10px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.4px;">Date</div><div style="font-size:13px;font-weight:500;color:#fff;">Aujourd'hui</div></div>
-      </div>
+    <div class="billet-souvenir nuit">
+      <div class="film" id="retour-film"></div>
+      <div class="cinema" id="retour-cinema"></div>
+      <dl>
+        <div><dt>Séance</dt><dd id="retour-heure"></dd></div>
+        <div><dt>Date</dt><dd>Aujourd'hui</dd></div>
+      </dl>
     </div>
-    <div style="padding:14px 22px;display:flex;flex-direction:column;gap:8px;">
-      <button class="btn btn-primary" id="btn-add-agenda" style="width:100%;justify-content:center;" onclick="addToAgenda()"><i class="ti ti-calendar-plus"></i> Ajouter à mon agenda</button>
-      <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="closeRetourOverlay()">Fermer</button>
+    <div class="popup-pied">
+      <button class="btn btn-primary btn-large" id="btn-add-agenda" onclick="addToAgenda()"><i class="ti ti-calendar-plus"></i> Ajouter à mon agenda</button>
+      <button class="btn btn-secondary btn-large" onclick="closeRetourOverlay()">Fermer</button>
     </div>
   </div>
 </div>
+
+<footer class="site-footer nuit" id="contact">
+  <div class="container">
+    <svg viewBox="10 16 128 128" aria-hidden="true"><path class="croissant" d="M82.6 24.7A56 56 0 1 0 123.4 106.3A46 46 0 0 1 82.6 24.7Z"/><circle cx="106" cy="70" r="15" fill="#E3A545"/></svg>
+    <p>Vérifiez toujours l’horaire auprès du cinéma avant de partir.</p>
+    <a href="nouveautes.html">Nouveautés</a>
+    <a href="catalogue.html">Catalogue</a>
+    <a href="agenda.html">Mon agenda</a>
+  </div>
+</footer>
+
+<nav class="barre-mobile nuit" aria-label="Navigation rapide">
+  <a href="index.html"><i class="ti ti-home" aria-hidden="true"></i>Accueil</a>
+  <a href="resultats.html"><i class="ti ti-map-pin" aria-hidden="true"></i>Cinémas</a>
+  <a href="nouveautes.html" class="active" aria-current="page"><i class="ti ti-movie" aria-hidden="true"></i>Films</a>
+  <a href="agenda.html"><i class="ti ti-calendar" aria-hidden="true"></i>Agenda</a>
+</nav>
 
 <script src="js/securite.js?v=1"></script>
-<script src="js/seances.js?v=1"></script>
+<script src="js/lune.js?v=1"></script>
+<script src="js/seances.js?v=2"></script>
 <script src="js/config.js?v=8"></script>
 <script src="js/tmdb.js?v=8"></script>
 <script src="js/places.js?v=2"></script>
-<script src="js/pagination.js?v=2"></script>
+<script src="js/pagination.js?v=3"></script>
 <script>
   let currentTab = 'now';
   let pendingReservation = null;
@@ -188,33 +191,25 @@
   // ── Skeletons ──
   function showSkeletons() {
     document.getElementById('films-grid').innerHTML = Array(8).fill(`
-      <div class="skeleton-card">
+      <div>
         <div class="skeleton skeleton-poster"></div>
-        <div class="skeleton-info">
-          <div class="skeleton skeleton-title"></div>
-          <div class="skeleton skeleton-meta"></div>
-        </div>
+        <div class="skeleton skeleton-title"></div>
+        <div class="skeleton skeleton-meta"></div>
       </div>`).join('');
   }
 
   // ── Charger films ──
-  function renderFilmCard(f, i, tab) {
+  function renderFilmCard(f, i) {
     const poster = TMDB.posterUrl(f.poster_path);
     const genre  = TMDB.getGenres(f.genre_ids);
     const note   = f.vote_average ? (f.vote_average / 2).toFixed(1) : null;
-    const badge  = tab === 'now' ? 'À l\'affiche' : 'Bientôt';
-    const bClass = tab === 'now' ? 'badge-new' : 'badge-soon';
     return `
       <div class="film-card" onclick="openFilmPopup(${argJS(f.id)},${argJS(f.title)})" style="animation-delay:${i*0.05}s">
         <div class="film-poster">
-          ${poster ? `<img src="${escapeHTML(poster)}" alt="${escapeHTML(f.title)}" loading="lazy" />` : `<div class="film-poster-placeholder"><i class="ti ti-photo"></i></div>`}
-          <span class="film-poster-badge badge ${bClass}">${badge}</span>
-          ${note ? `<div class="film-note-overlay">★ ${note}</div>` : ''}
+          ${poster ? `<img src="${escapeHTML(poster)}" alt="Affiche du film ${escapeHTML(f.title)}" loading="lazy" />` : `<div class="film-poster-placeholder"><i class="ti ti-photo"></i></div>`}
         </div>
-        <div class="film-card-info">
-          <div class="film-card-title">${escapeHTML(f.title)}</div>
-          <div class="film-card-meta">${genre}</div>
-        </div>
+        <div class="film-card-title">${escapeHTML(f.title)}</div>
+        <div class="film-card-meta">${note ? `${luneNoteSVG(note, 5, 16)}<span>${note.replace('.', ',')}, ${escapeHTML(genre)}</span>` : escapeHTML(genre)}</div>
       </div>`;
   }
 
@@ -236,13 +231,13 @@
         scrollTo: 'films-grid',
         renderFn: (pageFilms, pagerHtml) => {
           document.getElementById('films-grid').innerHTML =
-            pageFilms.map((f, i) => renderFilmCard(f, i, tab)).join('');
+            pageFilms.map((f, i) => renderFilmCard(f, i)).join('');
           document.getElementById('films-pager').innerHTML = pagerHtml;
         }
       });
 
     } catch(e) {
-      document.getElementById('films-grid').innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--gray-400);"><i class="ti ti-alert-circle" style="font-size:32px;display:block;margin-bottom:10px;"></i>Impossible de charger les films.</div>`;
+      document.getElementById('films-grid').innerHTML = `<div class="state-box grille-message"><i class="ti ti-alert-circle"></i>Impossible de charger les films.</div>`;
     }
   }
 
@@ -250,6 +245,8 @@
     currentTab = tab;
     document.getElementById('tab-now').classList.toggle('active', tab === 'now');
     document.getElementById('tab-soon').classList.toggle('active', tab === 'soon');
+    document.getElementById('tab-now').setAttribute('aria-pressed', tab === 'now');
+    document.getElementById('tab-soon').setAttribute('aria-pressed', tab === 'soon');
     loadFilms(tab);
   }
 
@@ -284,12 +281,13 @@
         <div class="film-popup-main">
           <div class="film-popup-title-zone">
             <h2>${escapeHTML(film.title)}</h2>
-            ${original ? `<div style="font-size:12px;color:var(--gray-400);margin-top:6px;">${escapeHTML(original)}</div>` : ''}
+            ${original ? `<div class="popup-original-title">${escapeHTML(original)}</div>` : ''}
           </div>
           <div class="film-popup-meta-zone">
             <span class="popup-tag">${escapeHTML(genre)}</span>
             ${duree ? `<span class="popup-tag">${escapeHTML(duree)}</span>` : ''}
             ${year ? `<span class="popup-tag">${escapeHTML(year)}</span>` : ''}
+            ${film.vote_average ? `<span class="popup-tag">${luneNoteSVG(film.vote_average, 10, 18)}${(film.vote_average / 2).toFixed(1).replace('.', ',')} sur 5</span>` : ''}
           </div>
           <div class="film-popup-crew-zone">
             <div class="popup-crew-row"><strong>Réalisateur ·</strong> ${escapeHTML(director || 'Non renseigné')}</div>
@@ -303,7 +301,7 @@
         <div class="film-popup-seances-zone">
           <div class="section-label">Séances</div>
           <div id="popup-seances-content" class="empty-seances">
-            <span style="color:#bbb;"><i class="ti ti-loader"></i> Chargement des séances…</span>
+            <i class="ti ti-loader"></i> Chargement des séances…
           </div>
         </div>
       </div>
@@ -335,7 +333,7 @@
       // Chargement des séances proches
       chargerSeancesProches(film);
     } catch(e) {
-      popup.innerHTML = `<div style="padding:40px;text-align:center;color:var(--gray-400);">Impossible de charger ce film.<button class="popup-close-btn" onclick="closeFilmPopup()" style="display:block;margin:16px auto 0;">Fermer</button></div>`;
+      popup.innerHTML = `<div class="popup-attente">Impossible de charger ce film.</div><button class="popup-close-btn" onclick="closeFilmPopup()">Fermer</button>`;
       overlay.classList.add('open');
       document.body.style.overflow = 'hidden';
     }
@@ -374,7 +372,7 @@
   function addToAgenda() {
     const btn = document.getElementById('btn-add-agenda');
     btn.innerHTML='<i class="ti ti-check"></i> Ajouté à votre agenda !';
-    btn.style.cssText='background:var(--green-bg);color:var(--green);border:0.5px solid #c8e6c9;width:100%;justify-content:center;';
+    btn.style.cssText='background:var(--green-bg);color:var(--green);';
     btn.onclick=null;
     if(pendingReservation){
       const billets=JSON.parse(localStorage.getItem('cinepro_billets')||'[]');
@@ -428,14 +426,14 @@
     const lng = Number.parseFloat(localStorage.getItem('cinepro_user_lng'));
 
     if (!lat || !lng) {
-      zone.innerHTML = '<span style="color:#aaa;">📍 <a href="#" onclick="demanderPosition();return false;" style="color:#555;text-decoration:underline;">Activez votre position</a> pour voir les séances proches.</span>';
+      zone.innerHTML = '<a href="#" onclick="demanderPosition();return false;">Activez votre position</a> pour voir les séances proches.';
       return;
     }
 
     const titre = film.title || film.original_title || '';
-    if (!titre) { zone.innerHTML = '<span style="color:#bbb;">Titre introuvable.</span>'; return; }
+    if (!titre) { zone.innerHTML = 'Titre introuvable.'; return; }
 
-    zone.innerHTML = '<span style="color:#bbb;">Recherche des séances proches...</span>';
+    zone.innerHTML = 'Recherche des séances proches...';
 
     try {
       // Étape 1 : cinémas proches via Google Places
@@ -446,7 +444,7 @@
       }
 
       if (!cinemas || cinemas.length === 0) {
-        zone.innerHTML = '<span style="color:#aaa;">Aucun cinéma trouvé dans un rayon de 15 km.</span>';
+        zone.innerHTML = 'Aucun cinéma trouvé dans un rayon de 15 km.';
         return;
       }
 
@@ -494,15 +492,15 @@
       }));
 
       if (!reponses) {
-        zone.innerHTML = `<div style="color:#777;">${SEANCES_INDISPONIBLES} Vérifiez auprès des cinémas proches :</div>
-          <ul style="margin:8px 0 0;padding-left:18px;line-height:1.8;">
+        zone.innerHTML = `<div>${SEANCES_INDISPONIBLES} Vérifiez auprès des cinémas proches :</div>
+          <ul class="cinemas-liens">
             ${cinemasProches.map(c => `<li>${lienAllocineHTML(c.nom, c.nom)}</li>`).join('')}
           </ul>`;
         return;
       }
 
       if (toutesSeances.length === 0) {
-        zone.innerHTML = `<span style="color:#aaa;">Pas de séance trouvée pour <em>${escapeHTML(titre)}</em> près de chez vous.</span>`;
+        zone.innerHTML = `Pas de séance trouvée pour <em>${escapeHTML(titre)}</em> près de chez vous.`;
         return;
       }
 
@@ -513,13 +511,13 @@
         parCinema[s.cinema_nom].push(s);
       });
 
-      let html = '<div style="display:flex;flex-direction:column;gap:14px;">';
+      let html = '<div class="seances-proches">';
       for (const [nom, seances] of Object.entries(parCinema)) {
-        html += `<div><div style="font-size:12px;font-weight:600;color:#333;margin-bottom:6px;">${escapeHTML(nom)}</div><div style="display:flex;flex-wrap:wrap;gap:6px;">`;
+        html += `<div><div class="cinema">${escapeHTML(nom)}</div><div class="horaires">`;
         seances.forEach(s => {
           const h = s.heure || s.time || s.horaire || '';
-          const v = s.version ? ` <span style='font-size:10px;color:#888;'>${escapeHTML(s.version)}</span>` : '';
-          html += `<button onclick="openReservation(${argJS(titre)},${argJS(nom)},${argJS(h)})" style="font-size:12px;padding:4px 10px;border-radius:5px;border:1px solid #ddd;background:#fff;cursor:pointer;color:#222;">${escapeHTML(h)}${v}</button>`;
+          const v = s.version ? ` <span class="version">${escapeHTML(s.version)}</span>` : '';
+          html += `<button class="horaire-btn" onclick="openReservation(${argJS(titre)},${argJS(nom)},${argJS(h)})">${escapeHTML(h)}${v}</button>`;
         });
         html += '</div></div>';
       }
@@ -528,7 +526,7 @@
 
     } catch(e) {
       console.error('chargerSeancesProches:', e);
-      zone.innerHTML = "<span style='color:#aaa;'>Impossible de charger les séances pour l'instant.</span>";
+      zone.innerHTML = "Impossible de charger les séances pour l'instant.";
     }
   }
 

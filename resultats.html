@@ -4,126 +4,141 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Résultats — CinéProche</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/style.css?v=6.0.0" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
   <style>
-    .page-content { padding: 0 0 48px; }
-    #map-hidden { width:1px; height:1px; position:absolute; top:-9999px; }
+    .page-content { padding-top: 16px; }
+    .search-wrap { display: flex; flex-wrap: wrap; gap: 12px; }
+    .search-wrap .search-bar { flex: 1 1 420px; min-width: 0; }
+    .search-wrap .btn-locate { min-height: 60px; padding: 0 22px; border: 1px solid var(--gray-200); border-radius: 4px; }
+    .search-wrap .btn-locate:hover { border-color: var(--gray-500); color: var(--black); }
+    .bascule { margin-top: 12px; }
 
-    .search-wrap { padding: 14px 0; border-bottom: 0.5px solid var(--gray-200); display: flex; align-items: center; gap: 10px; }
-    .search-bar { display: flex; align-items: center; flex: 1; max-width: 560px; border: 1.5px solid var(--gray-300); border-radius: var(--radius-full); overflow: hidden; background: var(--white); transition: border-color 0.2s; }
-    .search-bar:focus-within { border-color: var(--black); }
-    .search-bar-icon { padding: 0 12px 0 18px; font-size: 16px; color: var(--gray-400); display: flex; align-items: center; flex-shrink: 0; }
-    .search-bar input { flex: 1; border: none; outline: none; font-size: 14px; padding: 11px 4px; background: transparent; color: var(--black); }
-    .search-bar input::placeholder { color: var(--gray-400); }
-    .btn-locate { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--gray-500); background: none; border: 0.5px solid var(--gray-200); border-radius: var(--radius-full); padding: 8px 14px; cursor: pointer; white-space: nowrap; transition: background var(--transition); }
-    .btn-locate:hover { background: var(--gray-50); }
-
-    .mode-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 0.5px solid var(--gray-200); gap: 12px; flex-wrap: wrap; }
-    .mode-toggle { display: flex; border: 0.5px solid var(--gray-200); border-radius: var(--radius-md); overflow: hidden; }
-    .mode-btn { font-size: 12px; padding: 7px 16px; cursor: pointer; background: none; border: none; color: var(--gray-500); display: flex; align-items: center; gap: 5px; transition: background var(--transition); border-right: 0.5px solid var(--gray-200); }
-    .mode-btn:last-child { border-right: none; }
-    .mode-btn.active { background: var(--black); color: var(--white); }
-    .results-info { font-size: 12px; color: var(--gray-500); display: flex; align-items: center; gap: 5px; }
-    .results-info i { color: var(--black); font-size: 13px; }
-
-    .radius-wrap { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--gray-500); }
-    .radius-label { font-weight: 500; color: var(--black); min-width: 38px; font-size: 12px; }
-    .radius-slider { -webkit-appearance: none; appearance: none; width: 110px; height: 3px; border-radius: 2px; background: var(--gray-200); outline: none; cursor: pointer; }
-    .radius-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--black); cursor: pointer; }
-    .radius-slider::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--black); cursor: pointer; border: none; }
-
-    .results-map-card { margin: 16px 0 8px; border: 0.5px solid var(--gray-200); border-radius: 16px; overflow: hidden; background: var(--white); }
-    .results-map-header { padding: 12px 14px; border-bottom: 0.5px solid var(--gray-200); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .results-map-title { font-size: 13px; font-weight: 600; color: var(--black); display: flex; align-items: center; gap: 6px; }
-    .results-map-summary { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: var(--gray-500); }
-    #results-map { width: 100%; height: 320px; background: var(--gray-100); }
-    @media (max-width: 700px) { #results-map { height: 260px; } .results-map-header { align-items: flex-start; } }
+    /* Titre et liste à gauche, orbites à droite */
+    .resultats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); grid-template-rows: auto 1fr; gap: 0 32px; margin-top: 28px; }
+    .resultats-tete { grid-column: 1; grid-row: 1; }
+    .resultats.film .resultats-tete { grid-column: 1 / -1; margin-bottom: 24px; }
+    .results-info { font-family: var(--font-display); font-weight: 500; font-size: clamp(34px, 3.6vw, 48px); line-height: 1.04; text-wrap: balance; overflow-wrap: anywhere; }
+    .results-info i { font-size: 0.7em; }
+    .radius-wrap { display: flex; align-items: center; gap: 16px; margin: 14px 0 12px; font-size: 15px; color: var(--gray-500); }
+    .radius-slider { appearance: none; -webkit-appearance: none; flex: 1; min-width: 0; height: 44px; cursor: pointer; background: linear-gradient(var(--violet), var(--violet)) center / 100% 3px no-repeat; }
+    .radius-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--or); }
+    .radius-slider::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--or); }
+    .radius-label { min-width: 54px; text-align: right; font-weight: 600; color: var(--black); }
 
     .view { display: none; }
-    .view.active { display: block; }
+    #view-lieu.active { display: contents; }
+    #view-film.active { display: block; grid-column: 1 / -1; }
+    .colonne-liste { grid-column: 1; grid-row: 2; min-width: 0; }
+    .panneau-carte { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: 100px; border-radius: 4px; padding: 20px 24px 24px; min-width: 0; }
 
-    /* Cinémas */
-    .cinema-item { padding: 20px 0; border-bottom: 0.5px solid var(--gray-200); opacity: 0; animation: fadeUp 0.4s ease forwards; }
-    .cinema-item:last-child { border-bottom: none; }
-    .cinema-item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
-    .cinema-item-left { flex: 1; }
-    .cinema-rank-name { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-    .cinema-rank { font-size: 12px; font-weight: 500; color: var(--gray-400); min-width: 20px; }
-    .cinema-item-name { font-size: 15px; font-weight: 500; color: var(--black); }
-    .cinema-item-addr { font-size: 12px; color: var(--gray-500); display: flex; align-items: center; gap: 4px; margin-left: 28px; margin-top: 2px; }
-    .cinema-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; margin-left: 28px; }
-    .chip { font-size: 11px; border-radius: var(--radius-full); padding: 3px 9px; display: flex; align-items: center; gap: 3px; }
-    .chip-dist { border: 0.5px solid var(--gray-200); color: var(--gray-500); background: var(--gray-100); }
-    .chip-open { background: var(--green-bg); color: var(--green); }
-    .chip-closed { background: var(--red-bg); color: var(--red); }
-    .chip-unknown { background: var(--gray-100); color: var(--gray-400); border: 0.5px solid var(--gray-200); }
-    .cinema-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
-    .btn-nav { display: flex; align-items: center; gap: 5px; font-size: 12px; background: none; color: var(--gray-500); border: 0.5px solid var(--gray-200); border-radius: var(--radius-md); padding: 7px 12px; cursor: pointer; transition: background var(--transition); }
-    .btn-nav:hover { background: var(--gray-50); }
-    .btn-nav-primary { background: var(--black); color: var(--white); border-color: var(--black); }
-    .btn-nav-primary:hover { opacity: 0.85; background: var(--black); }
+    .carte-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; }
+    .carte-tete .bascule { margin: 0; gap: 22px; }
+    .results-map-summary { font-size: 14px; color: var(--gray-500); }
+    #results-map { width: 100%; height: min(620px, 66vh); margin-top: 16px; border-radius: 3px; background: var(--gray-100); }
+    #results-map[hidden], .orbites[hidden] { display: none; }
 
+    .orbites { position: relative; width: min(100%, 640px, 66vh); aspect-ratio: 1; margin: 8px auto 0; }
+    .orbites-anneaux { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .orbites-anneaux circle { fill: none; stroke: var(--gray-200); stroke-width: 0.25; }
+    .orbites-km { position: absolute; left: 50%; transform: translate(-50%, -50%); background: var(--nuit); padding: 0 8px; font-size: 13px; white-space: nowrap; color: var(--gray-500); }
+    .orbites-centre { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+    .orbites-centre .croissant { fill: var(--brume); }
+    .orbites-point { position: absolute; transform: translate(-50%, -50%); width: 32px; height: 32px; border: 0; background: none; color: var(--brume); display: flex; align-items: center; justify-content: center; }
+    .orbites-point .point { width: 12px; height: 12px; border-radius: 50%; background: currentColor; transition: transform var(--transition); }
+    .orbites-point .nom { position: absolute; top: 6px; line-height: 20px; font-size: 13px; white-space: nowrap; pointer-events: none; }
+    .orbites-point .nom.droite { left: 30px; }
+    .orbites-point .nom.gauche { right: 30px; }
+    .orbites-point .nom.cache { opacity: 0; }
+    .orbites-point:hover, .orbites-point:focus-visible, .orbites-point.choisi { z-index: 3; color: var(--or); }
+    .orbites-point:hover .point, .orbites-point.choisi .point { transform: scale(1.6); }
+    .orbites-point:hover .nom, .orbites-point:focus-visible .nom { opacity: 1; background: var(--nuit); padding: 0 6px; }
 
-    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    .cinema-films-label { font-size: 11px; font-weight: 500; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px; margin-left: 28px; }
-    .cinema-films { display: flex; gap: 8px; margin-left: 28px; overflow-x: auto; padding-bottom: 4px; }
-    .film-thumb { flex-shrink: 0; width: 68px; cursor: pointer; }
-    .film-thumb-poster { width: 68px; height: 96px; border-radius: var(--radius-md); border: 0.5px solid var(--gray-200); display: flex; align-items: center; justify-content: center; overflow: hidden; transition: transform 0.15s, border-color 0.15s; background: var(--gray-100); }
+    .cinema-choisi { margin-top: 16px; padding-top: 20px; border-top: 1px solid var(--gray-200); display: flex; flex-wrap: wrap; gap: 20px 32px; align-items: flex-end; }
+    .cinema-choisi:empty { display: none; }
+    .cinema-choisi-texte { flex: 1 1 280px; min-width: 0; }
+    .cinema-choisi h2 { font-family: var(--font-display); font-weight: 500; font-size: 36px; line-height: 1.05; overflow-wrap: anywhere; }
+    .cinema-choisi p { margin-top: 8px; font-size: 15px; color: var(--gray-500); }
+    .cinema-choisi-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* Liste des cinémas */
+    .cinema-item, .film-cinema-row { padding: 18px 16px; margin: 0 -16px; border-top: 1px solid var(--gray-200); animation: fadeUp 0.4s ease both; }
+    .cinema-item { cursor: pointer; transition: background var(--transition); }
+    .cinema-item:hover, .cinema-item.choisi { background: var(--papier); }
+    .cinema-item-top, .film-cinema-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px; }
+    .cinema-item-left, .film-cinema-texte { flex: 1 1 220px; min-width: 0; }
+    .cinema-rank-name { display: flex; gap: 8px; font-weight: 600; font-size: 17px; line-height: 1.3; }
+    .cinema-rank { color: var(--gray-400); font-weight: 500; }
+    .cinema-item-addr, .film-cinema-addr, .cinema-popup-addr { font-size: 15px; color: var(--gray-500); margin-top: 2px; }
+    .cinema-chips, .cinema-popup-chips { display: flex; gap: 6px 16px; flex-wrap: wrap; margin-top: 6px; }
+    .chip { font-size: 14px; display: inline-flex; align-items: center; gap: 6px; color: var(--gray-500); }
+    .chip-dist { font-weight: 600; color: var(--black); }
+    .chip-open { color: var(--green); }
+    .chip-closed { color: var(--red); }
+    .cinema-item-actions { display: flex; gap: 8px; }
+    .cinema-item-actions .btn-nav-primary { background: transparent; color: var(--black); border-color: var(--gray-300); }
+    .cinema-item-actions .btn-nav-primary:hover { background: var(--or); border-color: var(--or); color: var(--nuit); }
+    .cinema-films-label { margin-top: 14px; font-size: 14px; }
+    .cinema-films { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; }
+    .film-thumb { flex: none; width: 76px; cursor: pointer; }
+    .film-thumb-poster { width: 76px; height: 114px; border-radius: 3px; overflow: hidden; background: var(--gray-100); display: flex; align-items: center; justify-content: center; color: var(--gray-300); font-size: 22px; }
     .film-thumb-poster img { width: 100%; height: 100%; object-fit: cover; }
-    .film-thumb:hover .film-thumb-poster { transform: translateY(-2px); border-color: var(--gray-400); }
-    .film-thumb-title { font-size: 10px; color: var(--gray-500); margin-top: 4px; text-align: center; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .film-thumb-title { font-size: 13px; line-height: 1.3; margin-top: 6px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .film-thumb:hover .film-thumb-title { text-decoration: underline; }
+    .chargement { font-size: 14px; color: var(--gray-500); padding: 6px 0; display: flex; align-items: center; gap: 8px; }
+    .message { font-size: 15px; color: var(--gray-500); padding: 20px 0; }
+    .avis { font-size: 15px; color: var(--gray-500); padding: 4px 0; display: flex; gap: 10px; align-items: flex-start; }
+    .avis svg { margin-top: 2px; }
+    .avis a { display: inline-block; color: var(--black); margin-top: 2px; }
 
-    /* Mode film */
-    .film-banner { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 0.5px solid var(--gray-200); }
-    .film-banner-poster { width: 70px; height: 100px; border-radius: var(--radius-md); border: 0.5px solid var(--gray-200); overflow: hidden; flex-shrink: 0; background: var(--gray-100); }
+    /* Recherche par film */
+    .film-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 32px; margin-bottom: 28px; padding: 24px; border-radius: 4px; }
+    .film-banner-poster { width: 130px; aspect-ratio: 2 / 3; border-radius: 3px; overflow: hidden; flex: none; background: var(--indigo); }
     .film-banner-poster img { width: 100%; height: 100%; object-fit: cover; }
-    .film-banner-title { font-size: 17px; font-weight: 500; color: var(--black); margin-bottom: 5px; }
-    .film-banner-meta { font-size: 12px; color: var(--gray-500); display: flex; gap: 12px; flex-wrap: wrap; }
-    .film-banner-meta span { display: flex; align-items: center; gap: 4px; }
-    .btn-synopsis { font-size: 12px; color: var(--gray-500); border: 0.5px solid var(--gray-200); border-radius: var(--radius-md); padding: 7px 14px; cursor: pointer; background: none; white-space: nowrap; flex-shrink: 0; }
+    .film-banner-texte { flex: 1 1 260px; min-width: 0; }
+    .film-banner-title { font-family: var(--font-display); font-weight: 500; font-size: clamp(36px, 5vw, 64px); line-height: 1; overflow-wrap: anywhere; }
+    .film-banner-meta { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; color: var(--gray-500); }
+    .film-cinema-name { font-weight: 600; font-size: 17px; }
+    .film-cinema-top { margin-bottom: 10px; }
+    .seances-day-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 8px; }
+    .seances-day-label { min-width: 92px; font-size: 14px; font-weight: 600; color: var(--gray-500); }
 
-    .film-cinema-row { padding: 16px 0; border-bottom: 0.5px solid var(--gray-200); opacity: 0; animation: fadeUp 0.4s ease forwards; }
-    .film-cinema-row:last-child { border-bottom: none; }
-    .film-cinema-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-    .film-cinema-name { font-size: 14px; font-weight: 500; color: var(--black); margin-bottom: 3px; }
-    .film-cinema-addr { font-size: 12px; color: var(--gray-500); display: flex; align-items: center; gap: 4px; }
-    .seances-day-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-    .seances-day-row:last-child { margin-bottom: 0; }
-    .seances-day-label { font-size: 11px; color: var(--gray-400); font-weight: 500; min-width: 80px; text-transform: uppercase; letter-spacing: 0.3px; }
-    .seances-pills { display: flex; gap: 5px; flex-wrap: wrap; }
-    .seance-pill { font-size: 12px; border: 0.5px solid var(--gray-200); border-radius: var(--radius-sm); padding: 5px 11px; cursor: pointer; background: var(--white); color: var(--black); transition: background var(--transition), color var(--transition); }
-    .seance-pill:hover { background: var(--black); color: var(--white); border-color: var(--black); }
+    /* Fenêtre d'un cinéma */
+    .cinema-popup { max-width: 700px; }
+    .cinema-popup-header { position: sticky; top: 0; z-index: 2; padding: 26px 26px 20px; flex: none; }
+    .cinema-popup-name { font-family: var(--font-display); font-weight: 500; font-size: 38px; line-height: 1.03; padding-right: 48px; overflow-wrap: anywhere; }
+    .cinema-popup-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .cinema-popup-close { position: absolute; top: 18px; right: 18px; width: 44px; height: 44px; border: 1px solid var(--gray-200); border-radius: 50%; background: none; color: var(--black); font-size: 20px; display: flex; align-items: center; justify-content: center; }
+    .cinema-popup-close:hover { border-color: var(--or); }
+    .cinema-popup-body { padding: 20px 26px 26px; }
+    .cinema-popup-film-row { display: flex; gap: 18px; padding: 18px 0; border-top: 1px solid var(--gray-200); }
+    .cinema-popup-film-poster { width: 72px; height: 108px; border-radius: 3px; overflow: hidden; flex: none; background: var(--gray-100); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--gray-300); }
+    .cinema-popup-film-poster img { width: 100%; height: 100%; object-fit: cover; }
+    .cinema-popup-film-info { flex: 1; min-width: 0; }
+    .cinema-popup-film-title { font-family: var(--font-display); font-weight: 600; font-size: 25px; line-height: 1.1; cursor: pointer; }
+    .cinema-popup-film-title:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    .cinema-popup-film-horaires { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cinema-popup-jour { margin-top: 10px; }
 
-    /* Popup Cinéma */
-    .cinema-popup-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.25s;padding:16px; }
-    .cinema-popup-overlay.open { opacity:1;pointer-events:all; }
-    .cinema-popup { background:var(--white);border-radius:16px;width:100%;max-width:640px;max-height:88vh;overflow-y:auto;transform:scale(0.95);transition:transform 0.25s cubic-bezier(.32,.72,0,1); }
-    .cinema-popup-overlay.open .cinema-popup { transform:scale(1); }
-    .cinema-popup-header { padding:20px 20px 14px;border-bottom:0.5px solid var(--gray-200);position:sticky;top:0;background:var(--white);z-index:2; }
-    .cinema-popup-name { font-size:18px;font-weight:600;color:var(--black);margin-bottom:4px; }
-    .cinema-popup-addr { font-size:12px;color:var(--gray-500);display:flex;align-items:center;gap:4px;margin-bottom:10px; }
-    .cinema-popup-chips { display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px; }
-    .cinema-popup-actions { display:flex;gap:8px; }
-    .cinema-popup-body { padding:16px 20px; }
-    .cinema-popup-films-label { font-size:11px;font-weight:500;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:12px; }
-    .cinema-popup-film-row { display:flex;gap:12px;padding:12px 0;border-bottom:0.5px solid var(--gray-100);align-items:center; }
-    .cinema-popup-film-row:last-child { border-bottom:none; }
-    .cinema-popup-film-poster { width:44px;height:62px;border-radius:6px;overflow:hidden;flex-shrink:0;background:var(--gray-100);border:0.5px solid var(--gray-200); }
-    .cinema-popup-film-poster img { width:100%;height:100%;object-fit:cover; }
-    .cinema-popup-film-info { flex:1; }
-    .cinema-popup-film-title { font-size:14px;font-weight:500;color:var(--black);margin-bottom:6px; }
-    .cinema-popup-film-horaires { display:flex;gap:5px;flex-wrap:wrap; }
-    .cinema-popup-close { position:absolute;top:16px;right:16px;background:var(--gray-100);border:none;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--gray-500); }
-
-    /* Loading / Error states */
-    .state-box { padding: 48px 0; text-align: center; color: var(--gray-400); }
-    .state-box i { font-size: 36px; display: block; margin-bottom: 12px; }
-    .state-box p { font-size: 14px; }
-
-    /* Skeleton */
-    .skeleton { background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-50) 50%, var(--gray-100) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: var(--radius-md); }
-    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    @media (max-width: 1000px) {
+      .resultats { display: flex; flex-direction: column; }
+      .panneau-carte { position: static; margin: 4px 0 20px; align-self: stretch; }
+    }
+    @media (max-width: 768px) {
+      .search-wrap .btn { width: 48px; padding: 0; }
+      .search-wrap .libelle { display: none; }
+      .search-wrap .search-bar { flex-basis: 100%; }
+      .search-wrap .btn-locate { min-height: 44px; padding: 0; border: 0; }
+      .bascule { margin-top: 0; }
+      .resultats { margin-top: 16px; }
+      .panneau-carte { margin: 8px calc(-1 * var(--marge)) 16px; padding: 14px var(--marge) 24px; border-radius: 0; }
+      .orbites { width: 100%; }
+      #results-map { height: 60vh; }
+      .cinema-choisi-actions, .cinema-choisi-actions .btn { flex: 1 1 auto; }
+      .film-banner { margin-left: calc(-1 * var(--marge)); margin-right: calc(-1 * var(--marge)); border-radius: 0; }
+      .film-banner-poster { width: 96px; }
+    }
   </style>
 </head>
 <body>
@@ -133,80 +148,85 @@
 <header class="site-header">
   <div class="container">
     <div class="header-inner">
-      <a href="index.html" class="logo">
-        <div class="logo-icon"><i class="ti ti-movie"></i></div>
-        <span class="logo-text">Ciné<span>Proche</span></span>
+      <a href="index.html" class="logo" aria-label="CinéProche, accueil">
+        <svg viewBox="10 16 128 128" aria-hidden="true"><path class="croissant" d="M82.6 24.7A56 56 0 1 0 123.4 106.3A46 46 0 0 1 82.6 24.7Z"/><circle cx="106" cy="70" r="15" fill="#E3A545"/></svg>
+        <span class="logo-text">Ciné<span>proche</span></span>
       </a>
       <div class="header-right">
-        <nav class="nav">
+        <nav class="nav" aria-label="Navigation principale">
           <a href="nouveautes.html">Nouveautés</a>
           <a href="catalogue.html">Catalogue</a>
           <a href="agenda.html">Mon agenda</a>
           <a href="#contact">Contact</a>
         </nav>
-        <button class="btn-menu-mobile" onclick="this.closest('.header-inner').querySelector('.nav').classList.toggle('open')">
+        <button class="btn-menu-mobile" aria-label="Ouvrir le menu" onclick="this.closest('.header-inner').querySelector('.nav').classList.toggle('open')">
           <i class="ti ti-menu-2"></i>
         </button>
-        <button class="btn-user" onclick="window.location.href='agenda.html'"><i class="ti ti-user"></i></button>
+        <a class="btn-user" href="profil.html" aria-label="Mon profil" title="Mon profil">
+          <i class="ti ti-user"></i>
+        </a>
       </div>
     </div>
   </div>
 </header>
 
 <main class="container page-content">
+  <h1 class="visually-hidden">Cinémas et séances</h1>
   <div class="search-wrap">
     <div class="search-bar">
       <span class="search-bar-icon"><i class="ti ti-search" id="bar-icon"></i></span>
-      <input type="text" id="main-search" onkeydown="searchEnter(event)" />
-      <button style="background:var(--black);color:#fff;border:none;border-radius:var(--radius-full);padding:8px 18px;font-size:13px;font-weight:500;cursor:pointer;margin:5px;display:flex;align-items:center;gap:6px;white-space:nowrap;" onclick="newSearch()">
-        <i class="ti ti-search"></i> Rechercher
+      <input type="text" id="main-search" aria-label="Lieu ou film" onkeydown="searchEnter(event)" />
+      <button class="btn btn-primary" aria-label="Rechercher" onclick="newSearch()">
+        <i class="ti ti-search"></i> <span class="libelle">Rechercher</span>
       </button>
     </div>
     <button class="btn-locate" id="btn-locate" onclick="geolocate()">
       <i class="ti ti-current-location"></i> Ma position
     </button>
   </div>
-
-  <div class="mode-bar">
-    <div class="mode-toggle">
-      <button class="mode-btn" id="btn-mode-lieu" onclick="setMode('lieu')">
-        <i class="ti ti-map-pin"></i> Cinéma / Lieu
-      </button>
-      <button class="mode-btn" id="btn-mode-film" onclick="setMode('film')">
-        <i class="ti ti-movie"></i> Film
-      </button>
-    </div>
-    <div class="radius-wrap" id="radius-wrap">
-      <i class="ti ti-map-pin" aria-hidden="true"></i>
-      <span>Rayon</span>
-      <input type="range" class="radius-slider" id="radius-slider"
-             min="2" max="50" step="1" value="15"
-             oninput="previewRadius(this.value)"
-             onchange="applyRadius(this.value)" />
-      <span class="radius-label" id="radius-label">15 km</span>
-    </div>
-    <div class="results-info" id="results-info"></div>
+  <div class="bascule" role="group" aria-label="Type de recherche">
+    <button type="button" id="btn-mode-lieu" onclick="setMode('lieu')">Un lieu</button>
+    <button type="button" id="btn-mode-film" onclick="setMode('film')">Un film</button>
   </div>
 
-  <!-- Vue LIEU -->
-  <div class="view" id="view-lieu">
-    <section class="results-map-card" aria-label="Carte des cinémas proches">
-      <div class="results-map-header">
-        <div>
-          <div class="results-map-title"><i class="ti ti-map"></i> Carte des cinémas proches</div>
+  <div class="resultats" id="resultats">
+    <div class="resultats-tete">
+      <h2 class="results-info" id="results-info" aria-live="polite"></h2>
+      <div class="radius-wrap" id="radius-wrap">
+        <label for="radius-slider">Rayon</label>
+        <input type="range" class="radius-slider" id="radius-slider"
+               min="2" max="50" step="1" value="15"
+               oninput="previewRadius(this.value)"
+               onchange="applyRadius(this.value)" />
+        <span class="radius-label" id="radius-label">15 km</span>
+      </div>
+    </div>
+
+    <!-- Vue LIEU -->
+    <div class="view" id="view-lieu">
+      <section class="panneau-carte nuit" aria-label="Carte des cinémas proches">
+        <div class="carte-tete">
+          <div class="bascule" role="group" aria-label="Affichage de la carte">
+            <button type="button" class="active" id="btn-orbites" aria-pressed="true" onclick="choisirCarte('orbites')">Orbites</button>
+            <button type="button" id="btn-plan" aria-pressed="false" onclick="choisirCarte('plan')">Plan</button>
+          </div>
           <span class="results-map-summary" id="map-summary">Recherche en attente</span>
         </div>
+        <div class="orbites" id="orbites"></div>
+        <div id="results-map" hidden></div>
+        <div class="cinema-choisi" id="cinema-choisi" aria-live="polite"></div>
+      </section>
+      <div class="colonne-liste">
+        <div id="cinemas-list"></div>
+        <div id="cinemas-pager"></div>
       </div>
-      <div id="results-map"></div>
-    </section>
-    <div id="cinemas-list"></div>
-    <div id="cinemas-pager"></div>
-  </div>
+    </div>
 
-  <!-- Vue FILM -->
-  <div class="view" id="view-film">
-    <div id="film-banner-wrap"></div>
-    <div id="film-cinemas-list"></div>
+    <!-- Vue FILM -->
+    <div class="view" id="view-film">
+      <div id="film-banner-wrap"></div>
+      <div id="film-cinemas-list"></div>
+    </div>
   </div>
 </main>
 
@@ -223,87 +243,100 @@
 
 <!-- SYNOPSIS -->
 <div class="overlay" id="synopsis-overlay" onclick="closeSynopsisOnBg(event)">
-  <div class="popup" style="max-width:440px;">
-    <div style="padding:18px 20px 14px;border-bottom:0.5px solid var(--gray-200);">
-      <div style="font-size:16px;font-weight:500;color:var(--black);margin-bottom:2px;" id="syn-title"></div>
-      <div style="font-size:12px;color:var(--gray-500);" id="syn-meta"></div>
+  <div class="popup popup-etroite">
+    <div class="popup-tete">
+      <div class="popup-nom" id="syn-title"></div>
+      <div class="popup-detail" id="syn-meta"></div>
     </div>
-    <div style="padding:16px 20px;"><div style="font-size:13px;color:var(--gray-500);line-height:1.65;" id="syn-text"></div></div>
+    <div class="popup-corps"><div class="popup-synopsis" id="syn-text"></div></div>
     <button class="popup-close-btn" onclick="document.getElementById('synopsis-overlay').classList.remove('open');document.body.style.overflow='';">Fermer</button>
   </div>
 </div>
 
 <!-- RÉSERVATION -->
 <div class="overlay" id="resa-overlay">
-  <div class="popup" style="max-width:420px;">
-    <div style="padding:20px 22px 16px;border-bottom:0.5px solid var(--gray-200);">
-      <div style="font-size:16px;font-weight:500;color:var(--black);margin-bottom:4px;" id="resa-film"></div>
-      <div style="font-size:13px;color:var(--gray-500);display:flex;align-items:center;gap:5px;"><i class="ti ti-building"></i><span id="resa-cinema"></span></div>
+  <div class="popup popup-etroite">
+    <div class="popup-tete">
+      <div class="popup-nom" id="resa-film"></div>
+      <div class="popup-detail"><i class="ti ti-building"></i><span id="resa-cinema"></span></div>
     </div>
-    <div style="padding:16px 22px;display:flex;flex-direction:column;gap:10px;border-bottom:0.5px solid var(--gray-200);">
-      <div style="display:flex;align-items:center;gap:12px;font-size:13px;"><i class="ti ti-clock" style="color:var(--gray-400);"></i><span style="color:var(--gray-500);min-width:70px;">Séance</span><span style="font-weight:500;" id="resa-heure"></span></div>
-      <div style="display:flex;align-items:center;gap:12px;font-size:13px;"><i class="ti ti-calendar" style="color:var(--gray-400);"></i><span style="color:var(--gray-500);min-width:70px;">Date</span><span style="font-weight:500;" id="resa-date"></span></div>
+    <div class="popup-corps">
+      <div class="popup-ligne"><i class="ti ti-clock"></i><span class="cle">Séance</span><span class="valeur" id="resa-heure"></span></div>
+      <div class="popup-ligne"><i class="ti ti-calendar"></i><span class="cle">Date</span><span class="valeur" id="resa-date"></span></div>
     </div>
-    <div style="padding:14px 22px;display:flex;flex-direction:column;gap:8px;">
-      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="confirmReservation()"><i class="ti ti-external-link"></i> Réserver sur AlloCiné</button>
-      <p style="font-size:11px;color:var(--gray-400);text-align:center;">Vous serez redirigé vers AlloCiné pour finaliser votre réservation.</p>
-      <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="closeResaOverlay()">Annuler</button>
+    <div class="popup-pied">
+      <button class="btn btn-primary btn-large" onclick="confirmReservation()"><i class="ti ti-external-link"></i> Réserver sur AlloCiné</button>
+      <p class="popup-aide">Vous serez redirigé vers AlloCiné pour finaliser votre réservation.</p>
+      <button class="btn btn-secondary btn-large" onclick="closeResaOverlay()">Annuler</button>
     </div>
   </div>
 </div>
 
-<!-- RETOUR -->
+<!-- RETOUR DE RÉSERVATION -->
 <div class="overlay" id="retour-overlay">
-  <div class="popup" style="max-width:420px;">
-    <div style="padding:24px 22px 16px;text-align:center;border-bottom:0.5px solid var(--gray-200);">
-      <div style="width:48px;height:48px;background:var(--green-bg);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;"><i class="ti ti-check" style="font-size:22px;color:var(--green);"></i></div>
-      <div style="font-size:16px;font-weight:500;color:var(--black);margin-bottom:4px;">Réservation confirmée !</div>
-      <div style="font-size:13px;color:var(--gray-500);">Voulez-vous ajouter cette séance à votre agenda ?</div>
+  <div class="popup popup-etroite">
+    <div class="popup-tete popup-centre">
+      <svg width="52" height="52" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#E3A545"/></svg>
+      <div class="popup-nom">Réservation confirmée !</div>
+      <p class="popup-aide">Voulez-vous ajouter cette séance à votre agenda ?</p>
     </div>
-    <div style="background:var(--black);padding:16px 22px;">
-      <div style="font-size:15px;font-weight:500;color:#fff;margin-bottom:2px;" id="retour-film"></div>
-      <div style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:10px;" id="retour-cinema"></div>
-      <div style="border-top:1px dashed rgba(255,255,255,0.2);margin-bottom:10px;"></div>
-      <div style="display:flex;gap:20px;">
-        <div><div style="font-size:10px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.4px;">Séance</div><div style="font-size:13px;font-weight:500;color:#fff;" id="retour-heure"></div></div>
-        <div><div style="font-size:10px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.4px;">Date</div><div style="font-size:13px;font-weight:500;color:#fff;">Aujourd'hui</div></div>
-      </div>
+    <div class="billet-souvenir nuit">
+      <div class="film" id="retour-film"></div>
+      <div class="cinema" id="retour-cinema"></div>
+      <dl>
+        <div><dt>Séance</dt><dd id="retour-heure"></dd></div>
+        <div><dt>Date</dt><dd>Aujourd'hui</dd></div>
+      </dl>
     </div>
-    <div style="padding:14px 22px;display:flex;flex-direction:column;gap:8px;">
-      <button class="btn btn-primary" id="btn-add-agenda" style="width:100%;justify-content:center;" onclick="addToAgenda()"><i class="ti ti-calendar-plus"></i> Ajouter à mon agenda</button>
-      <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="closeRetourOverlay()">Fermer</button>
+    <div class="popup-pied">
+      <button class="btn btn-primary btn-large" id="btn-add-agenda" onclick="addToAgenda()"><i class="ti ti-calendar-plus"></i> Ajouter à mon agenda</button>
+      <button class="btn btn-secondary btn-large" onclick="closeRetourOverlay()">Fermer</button>
     </div>
   </div>
 </div>
-
 
 <!-- POPUP GÉOLOCALISATION -->
 <div class="overlay" id="geo-overlay">
-  <div class="popup" style="max-width:400px;">
-    <div style="padding:32px 28px 20px;text-align:center;">
-      <div style="width:56px;height:56px;background:var(--gray-100);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
-        <i class="ti ti-current-location" style="font-size:24px;color:var(--black);"></i>
-      </div>
-      <div style="font-size:17px;font-weight:600;color:var(--black);margin-bottom:8px;">Où êtes-vous ?</div>
-      <div style="font-size:13px;color:var(--gray-500);line-height:1.6;">Pour trouver les cinémas qui passent ce film près de chez vous, nous avons besoin de votre position.</div>
+  <div class="popup popup-etroite">
+    <div class="popup-tete popup-centre">
+      <svg width="52" height="52" viewBox="10 16 128 128" aria-hidden="true"><path d="M82.6 24.7A56 56 0 1 0 123.4 106.3A46 46 0 0 1 82.6 24.7Z" fill="#241A5E"/><circle cx="106" cy="70" r="15" fill="#E3A545"/></svg>
+      <div class="popup-nom">Où êtes-vous ?</div>
+      <p class="popup-aide">Pour trouver les cinémas qui passent ce film près de chez vous, nous avons besoin de votre position.</p>
     </div>
-    <div style="padding:0 28px 24px;display:flex;flex-direction:column;gap:8px;">
-      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="acceptGeolocate()">
+    <div class="popup-pied">
+      <button class="btn btn-primary btn-large" onclick="acceptGeolocate()">
         <i class="ti ti-current-location"></i> Utiliser ma position
       </button>
-      <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="refuseGeolocate()">
-        Continuer sans localisation
-      </button>
+      <button class="btn btn-secondary btn-large" onclick="refuseGeolocate()">Continuer sans localisation</button>
     </div>
   </div>
 </div>
 
+<footer class="site-footer nuit" id="contact">
+  <div class="container">
+    <svg viewBox="10 16 128 128" aria-hidden="true"><path class="croissant" d="M82.6 24.7A56 56 0 1 0 123.4 106.3A46 46 0 0 1 82.6 24.7Z"/><circle cx="106" cy="70" r="15" fill="#E3A545"/></svg>
+    <p>Vérifiez toujours l’horaire auprès du cinéma avant de partir.</p>
+    <a href="nouveautes.html">Nouveautés</a>
+    <a href="catalogue.html">Catalogue</a>
+    <a href="agenda.html">Mon agenda</a>
+  </div>
+</footer>
+
+<nav class="barre-mobile nuit" aria-label="Navigation rapide">
+  <a href="index.html"><i class="ti ti-home" aria-hidden="true"></i>Accueil</a>
+  <a href="resultats.html" class="active" aria-current="page"><i class="ti ti-map-pin" aria-hidden="true"></i>Cinémas</a>
+  <a href="nouveautes.html"><i class="ti ti-movie" aria-hidden="true"></i>Films</a>
+  <a href="agenda.html"><i class="ti ti-calendar" aria-hidden="true"></i>Agenda</a>
+</nav>
+
 <script src="js/securite.js?v=1"></script>
-<script src="js/seances.js?v=1"></script>
+<script src="js/lune.js?v=1"></script>
+<script src="js/orbites.js?v=1"></script>
+<script src="js/seances.js?v=2"></script>
 <script src="js/config.js?v=8"></script>
 <script src="js/tmdb.js?v=8"></script>
 <script src="js/places.js?v=2"></script>
-<script src="js/pagination.js?v=2"></script>
+<script src="js/pagination.js?v=3"></script>
 <script src="js/storage.js?v=3.9.6"></script>
 <script>
   const params      = new URLSearchParams(window.location.search);
@@ -317,6 +350,9 @@
   let resultsMap = null;
   let userMarker = null;
   let cinemaMarkers = [];
+  let carteActive = 'orbites';
+  let derniereRecherche = { location: null, cinemas: [] };
+  let cinemaChoisi = null;
 
   function previewRadius(val) {
     document.getElementById('radius-label').textContent = val + ' km';
@@ -353,10 +389,13 @@
     searchMode = mode;
     document.getElementById('btn-mode-lieu').classList.toggle('active', mode === 'lieu');
     document.getElementById('btn-mode-film').classList.toggle('active', mode === 'film');
+    document.getElementById('btn-mode-lieu').setAttribute('aria-pressed', mode === 'lieu');
+    document.getElementById('btn-mode-film').setAttribute('aria-pressed', mode === 'film');
+    document.getElementById('resultats').classList.toggle('film', mode === 'film');
     document.getElementById('view-lieu').classList.toggle('active', mode === 'lieu');
     document.getElementById('view-film').classList.toggle('active', mode === 'film');
     document.getElementById('bar-icon').className = mode === 'film' ? 'ti ti-movie' : 'ti ti-map-pin';
-    document.getElementById('btn-locate').style.display = mode === 'film' ? 'none' : 'flex';
+    document.getElementById('btn-locate').style.display = mode === 'film' ? 'none' : '';
     document.getElementById('radius-wrap').style.display = mode === 'film' ? 'none' : 'flex';
     if (autoSearch) runSearch();
   }
@@ -368,6 +407,12 @@
     const searchId = ++activeSearchId;
     if (searchMode === 'lieu') await searchLieu(searchId);
     else await searchFilm(searchId);
+  }
+
+  // « 12 rue des Écoles, Paris, France » devient « 12 rue des Écoles ».
+  function nomDuLieu() {
+    const lieu = (searchQuery || '').split(',')[0].trim();
+    return !lieu || lieu === 'Ma position' ? 'vous' : lieu;
   }
 
   function safeDomId(value, fallback = 'item') {
@@ -395,6 +440,71 @@
     return null;
   }
 
+  // ── Carte : orbites par défaut, plan Google Maps à la demande ──
+  function afficherCarte(location, cinemas) {
+    derniereRecherche = { location, cinemas };
+    cinemaChoisi = null;
+    const n = cinemas.length;
+    document.getElementById('map-summary').textContent = location
+      ? `${n} cinéma${n > 1 ? 's' : ''}, nord en haut`
+      : 'Position à définir';
+    choisirCinema(cinemas[0] || null);
+    if (carteActive === 'plan') renderResultsMap(location, cinemas);
+  }
+
+  function dessinerOrbites() {
+    ORBITES.rendre(document.getElementById('orbites'), {
+      centre: derniereRecherche.location,
+      cinemas: derniereRecherche.cinemas,
+      rayonKm: currentRadius / 1000,
+      choisi: cinemaChoisi?.id,
+      surChoix: choisirCinema
+    });
+  }
+
+  function choisirCarte(carte) {
+    carteActive = carte;
+    const plan = carte === 'plan';
+    document.getElementById('orbites').hidden = plan;
+    document.getElementById('results-map').hidden = !plan;
+    for (const [id, actif] of [['btn-orbites', !plan], ['btn-plan', plan]]) {
+      document.getElementById(id).classList.toggle('active', actif);
+      document.getElementById(id).setAttribute('aria-pressed', actif);
+    }
+    if (plan) renderResultsMap(derniereRecherche.location, derniereRecherche.cinemas);
+    else dessinerOrbites();
+  }
+
+  function choisirCinema(cinema) {
+    cinemaChoisi = cinema;
+    dessinerOrbites();
+    marquerCinemaChoisi();
+    const fiche = document.getElementById('cinema-choisi');
+    if (!cinema) { fiche.innerHTML = ''; return; }
+    const ouvert = cinema.ouvert === true ? ' Ouvert.' : cinema.ouvert === false ? ' Fermé.' : '';
+    fiche.innerHTML = `
+      <div class="cinema-choisi-texte">
+        <h2>${escapeHTML(cinema.nom)}</h2>
+        <p>${escapeHTML(cinema.adresse)}, à ${PLACES.formatDist(cinema.dist)}.${ouvert}</p>
+      </div>
+      <div class="cinema-choisi-actions">
+        <button type="button" class="btn btn-primary" onclick="openCinemaPopup(cinemaChoisi)">Films et séances</button>
+        <a class="btn btn-secondary" href="${escapeHTML(PLACES.getMapsUrl(cinema))}" target="_blank" rel="noopener">Itinéraire</a>
+      </div>`;
+  }
+
+  function marquerCinemaChoisi() {
+    document.querySelectorAll('.cinema-item').forEach(el => {
+      el.classList.toggle('choisi', Boolean(cinemaChoisi) && el.id === 'cinema-card-' + safeDomId(cinemaChoisi.id || cinemaChoisi.nom));
+    });
+  }
+
+  let attenteTaille = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(attenteTaille);
+    attenteTaille = setTimeout(() => { if (carteActive === 'orbites' && searchMode === 'lieu') dessinerOrbites(); }, 150);
+  });
+
   function clearCinemaMarkers() {
     cinemaMarkers.forEach(marker => marker.setMap(null));
     cinemaMarkers = [];
@@ -402,7 +512,6 @@
 
   function renderResultsMap(location, cinemas = []) {
     const mapEl = document.getElementById('results-map');
-    const summaryEl = document.getElementById('map-summary');
     if (!mapEl || !window.google) return;
 
     clearCinemaMarkers();
@@ -412,7 +521,6 @@
     }
 
     if (!location || typeof location.lat !== 'number' || typeof location.lng !== 'number') {
-      if (summaryEl) summaryEl.textContent = 'Position à définir';
       return;
     }
 
@@ -452,9 +560,6 @@
     if (validCinemas.length) resultsMap.fitBounds(bounds, 56);
     else resultsMap.setZoom(12);
 
-    if (summaryEl) {
-      summaryEl.textContent = `${validCinemas.length} cinéma${validCinemas.length > 1 ? 's' : ''} affiché${validCinemas.length > 1 ? 's' : ''} sur la carte`;
-    }
   }
 
 
@@ -505,8 +610,8 @@
     const list = document.getElementById('cinemas-list');
     const pager = document.getElementById('cinemas-pager');
     if (pager) pager.innerHTML = '';
-    list.innerHTML = `<div class="state-box"><i class="ti ti-loader" style="animation:spin 1s linear infinite;display:inline-block;"></i><p>Recherche des cinémas…</p></div>`;
-    document.getElementById('results-info').innerHTML = `<i class="ti ti-loader" style="animation:spin 1s linear infinite;display:inline-block;"></i> Recherche en cours…`;
+    list.innerHTML = `<div class="state-box"><i class="ti ti-loader"></i><p>Recherche des cinémas…</p></div>`;
+    document.getElementById('results-info').innerHTML = 'Recherche en cours…';
 
     try {
       const location = await resolveSearchLocation();
@@ -515,7 +620,7 @@
       if (!location) {
         list.innerHTML = `<div class="state-box"><i class="ti ti-map-pin-off"></i><p>Entrez une ville ou activez votre position.</p></div>`;
         document.getElementById('results-info').innerHTML = 'Aucune position définie';
-        renderResultsMap(null, []);
+        afficherCarte(null, []);
         return;
       }
 
@@ -523,7 +628,7 @@
       const cinemas = await findNearbyCinemasStable(location, currentRadius);
       if (searchId !== activeSearchId) return;
 
-      renderResultsMap(location, cinemas);
+      afficherCarte(location, cinemas);
 
       if (!cinemas.length) {
         list.innerHTML = `<div class="state-box"><i class="ti ti-building-off"></i><p>Aucun cinéma trouvé dans ce secteur.</p></div>`;
@@ -532,7 +637,7 @@
       }
 
       document.getElementById('results-info').innerHTML =
-        `<i class="ti ti-building"></i> ${cinemas.length} cinéma${cinemas.length > 1 ? 's' : ''} trouvé${cinemas.length > 1 ? 's' : ''}`;
+        `${cinemas.length} cinéma${cinemas.length > 1 ? 's' : ''} autour de ${escapeHTML(nomDuLieu())}`;
 
       function renderCinemaCard(c, ci, absoluteIndex = ci) {
         const rank = absoluteIndex + 1;
@@ -540,14 +645,14 @@
         const openedLabel = c.ouvert === true ? 'Ouvert' : c.ouvert === false ? 'Fermé' : 'Horaires inconnus';
         const safeCinemaId = safeDomId(c.id || c.nom || absoluteIndex, 'cinema_' + absoluteIndex);
         const cineDataStr = escapeHTML(JSON.stringify({id:c.id,nom:c.nom,adresse:c.adresse,location:c.location,dist:c.dist,ouvert:c.ouvert}));
-        return `<div class="cinema-item" style="animation-delay:${ci * 0.06}s;cursor:pointer;" id="cinema-card-${safeCinemaId}" onclick="openCinemaPopup(JSON.parse(this.dataset.c))" data-c="${cineDataStr}">
+        return `<div class="cinema-item" style="animation-delay:${ci * 0.06}s" id="cinema-card-${safeCinemaId}" onclick="openCinemaPopup(JSON.parse(this.dataset.c))" data-c="${cineDataStr}">
           <div class="cinema-item-top">
             <div class="cinema-item-left">
               <div class="cinema-rank-name">
                 <span class="cinema-rank">${rank}.</span>
-                <span class="cinema-item-name" style="text-decoration:underline;text-underline-offset:3px;">${escapeHTML(c.nom)}</span>
+                <span class="cinema-item-name">${escapeHTML(c.nom)}</span>
               </div>
-              <div class="cinema-item-addr"><i class="ti ti-map-pin"></i>${escapeHTML(c.adresse)}</div>
+              <div class="cinema-item-addr">${escapeHTML(c.adresse)}</div>
               <div class="cinema-chips">
                 <span class="chip chip-dist"><i class="ti ti-walk"></i>${PLACES.formatDist(c.dist)}</span>
                 <span class="chip ${openedClass}">${openedLabel}</span>
@@ -564,9 +669,7 @@
           </div>
           <div class="cinema-films-label">Films à l'affiche</div>
           <div class="cinema-films" id="films-cinema-${safeCinemaId}" onclick="event.stopPropagation()">
-            <div style="font-size:12px;color:var(--gray-400);padding:8px 0;display:flex;align-items:center;gap:6px;">
-              <i class="ti ti-loader"></i> Chargement des films…
-            </div>
+            <div class="chargement"><i class="ti ti-loader"></i> Chargement des films…</div>
           </div>
         </div>`;
       }
@@ -580,6 +683,7 @@
           if (searchId !== activeSearchId) return;
           const startIndex = pageMeta.startIndex || 0;
           list.innerHTML = pageCinemas.map((c, ci) => renderCinemaCard(c, ci, startIndex + ci)).join('');
+          marquerCinemaChoisi();
           document.getElementById('cinemas-pager').innerHTML = pagerHtml;
           // Charger les films UN PAR UN pour limiter les appels au backend.
           (async () => {
@@ -596,13 +700,13 @@
       if (searchId !== activeSearchId) return;
       list.innerHTML = `<div class="state-box"><i class="ti ti-alert-circle"></i><p>Erreur : ${escapeHTML(e.message)}</p></div>`;
       document.getElementById('results-info').innerHTML = 'Erreur de recherche';
-      renderResultsMap(null, []);
+      afficherCarte(null, []);
     }
   }
 
   // ── RECHERCHE FILM ──
   async function searchFilm(searchId) {
-    document.getElementById('film-banner-wrap').innerHTML = `<div class="state-box"><i class="ti ti-loader" style="animation:spin 1s linear infinite;display:inline-block;"></i><p>Recherche du film…</p></div>`;
+    document.getElementById('film-banner-wrap').innerHTML = `<div class="state-box"><i class="ti ti-loader"></i><p>Recherche du film…</p></div>`;
     document.getElementById('film-cinemas-list').innerHTML = '';
 
     try {
@@ -622,23 +726,24 @@
       const genres = filmDetails.genres?.slice(0, 2).map(g => g.name).join(', ') || '';
 
       document.getElementById('film-banner-wrap').innerHTML = `
-        <div class="film-banner">
+        <div class="film-banner nuit">
           <div class="film-banner-poster">
             ${poster ? `<img src="${escapeHTML(poster)}" alt="${escapeHTML(film.title)}" />` : ''}
           </div>
-          <div style="flex:1;">
+          <div class="film-banner-texte">
             <div class="film-banner-title">${escapeHTML(film.title)}</div>
             <div class="film-banner-meta">
-              ${director ? `<span><i class="ti ti-user"></i>${escapeHTML(director.name)}</span>` : ''}
-              ${duree ? `<span><i class="ti ti-clock"></i>${duree}</span>` : ''}
-              ${genres ? `<span><i class="ti ti-tag"></i>${escapeHTML(genres)}</span>` : ''}
+              ${director ? `<span>${escapeHTML(director.name)}</span>` : ''}
+              ${duree ? `<span>${duree}</span>` : ''}
+              ${genres ? `<span>${escapeHTML(genres)}</span>` : ''}
+              ${film.vote_average ? `<span class="note-lune">${luneNoteSVG(film.vote_average, 10, 18)}${(film.vote_average / 2).toFixed(1).replace('.', ',')} sur 5</span>` : ''}
             </div>
           </div>
-          <button class="btn-synopsis" onclick="openSynopsis(${argJS(film.title)}, ${argJS((filmDetails.overview||'').substring(0,200)+'…')})">Synopsis</button>
+          <button class="btn btn-secondary" onclick="openSynopsis(${argJS(film.title)}, ${argJS((filmDetails.overview||'').substring(0,200)+'…')})">Synopsis</button>
         </div>`;
 
       document.getElementById('results-info').innerHTML =
-        `<i class="ti ti-building"></i> Cinémas proches passant ce film`;
+        'Cinémas proches passant ce film';
 
       // Chercher cinémas proches — popup custom si pas de position
       if (!PLACES.userLocation && navigator.geolocation) {
@@ -654,8 +759,8 @@
           // Chercher les 10 cinémas les plus proches et filtrer ceux qui ont des séances
           const cinemasPool = cinemas.slice(0, 15);
           document.getElementById('film-cinemas-list').innerHTML =
-            `<div style="padding:16px 0;font-size:12px;color:var(--gray-400);display:flex;align-items:center;gap:6px;">
-              <i class="ti ti-loader" style="animation:spin 1s linear infinite;"></i>
+            `<div class="chargement">
+              <i class="ti ti-loader"></i>
               Recherche des cinémas qui passent ce film…
             </div>`;
 
@@ -680,37 +785,36 @@
 
           if (echecs && !reponses) {
             document.getElementById('results-info').innerHTML =
-              `<i class="ti ti-building"></i> Cinémas proches de vous`;
+              'Cinémas proches de vous';
             document.getElementById('film-cinemas-list').innerHTML = `
-              <div style="padding:16px 0;font-size:13px;color:var(--gray-500);">
+              <div class="message">
                 ${SEANCES_INDISPONIBLES} Vérifiez les horaires auprès de votre cinéma.
                 ${lienAllocineHTML(film.title, 'Voir le film sur AlloCiné →')}
               </div>
               ${cinemasPool.map(c => filmCinemaRowHTML(c, lienAllocineHTML(c.nom, 'Voir ce cinéma sur AlloCiné →'))).join('')}`;
           } else if (!cinemasAvecSeances.length) {
             document.getElementById('film-cinemas-list').innerHTML = `
-              <div style="padding:16px 0;font-size:13px;color:var(--gray-500);">
+              <div class="message">
                 Aucun cinéma proche ne passe ce film en ce moment.
-                <a href="https://www.allocine.fr/recherche/?q=${encodeURIComponent(film.title)}" target="_blank" style="color:var(--black);font-weight:500;"> Voir sur AlloCiné →</a>
+                <a href="https://www.allocine.fr/recherche/?q=${encodeURIComponent(film.title)}" target="_blank" rel="noopener" class="lien-allocine"> Voir sur AlloCiné →</a>
               </div>`;
           } else {
             document.getElementById('results-info').innerHTML =
-              `<i class="ti ti-building"></i> ${cinemasAvecSeances.length} cinéma${cinemasAvecSeances.length > 1 ? 's' : ''} passe${cinemasAvecSeances.length > 1 ? 'nt' : ''} ce film`;
+              `${cinemasAvecSeances.length} cinéma${cinemasAvecSeances.length > 1 ? 's' : ''} passe${cinemasAvecSeances.length > 1 ? 'nt' : ''} ce film`;
             document.getElementById('film-cinemas-list').innerHTML = cinemasAvecSeances
               .map(({ cinema: c, seances }, ci) => filmCinemaRowHTML(c, formatSeancesHTML(seances, film.title, c.nom), ci)).join('');
           }
         } else {
           document.getElementById('film-cinemas-list').innerHTML = `
-            <div style="padding:16px 0;font-size:13px;color:var(--gray-500);">
+            <div class="message">
               Aucun cinéma trouvé proche de votre position. 
-              <a href="https://www.allocine.fr/recherche/?q=${encodeURIComponent(film.title)}" target="_blank" style="color:var(--black);font-weight:500;">Voir sur AlloCiné →</a>
+              <a href="https://www.allocine.fr/recherche/?q=${encodeURIComponent(film.title)}" target="_blank" rel="noopener" class="lien-allocine">Voir sur AlloCiné →</a>
             </div>`;
         }
       } else {
         document.getElementById('film-cinemas-list').innerHTML = `
-          <div style="padding:16px 0;font-size:13px;color:var(--gray-500);">
-            <a href="https://www.allocine.fr/recherche/?q=${encodeURIComponent(film.title)}" target="_blank"
-               style="display:inline-flex;align-items:center;gap:6px;background:var(--black);color:#fff;padding:9px 16px;border-radius:var(--radius-md);font-size:13px;font-weight:500;text-decoration:none;">
+          <div class="message">
+            <a href="https://www.allocine.fr/recherche/?q=${encodeURIComponent(film.title)}" target="_blank" rel="noopener" class="btn btn-primary">
               <i class="ti ti-external-link"></i> Voir les séances sur AlloCiné
             </a>
           </div>`;
@@ -729,16 +833,16 @@
     return `
       <div class="film-cinema-row"${animation}>
         <div class="film-cinema-top">
-          <div>
+          <div class="film-cinema-texte">
             <div class="film-cinema-name">${rang >= 0 ? `${rang + 1}. ` : ''}${escapeHTML(c.nom)}</div>
-            <div class="film-cinema-addr"><i class="ti ti-map-pin"></i>${PLACES.formatDist(c.dist)} · ${escapeHTML(c.adresse)}</div>
+            <div class="film-cinema-addr">${PLACES.formatDist(c.dist)} · ${escapeHTML(c.adresse)}</div>
           </div>
-          <div style="display:flex;gap:6px;flex-shrink:0;">
+          <div class="cinema-item-actions">
             <button class="btn-nav" onclick="window.open(${argJS(PLACES.getWazeUrl(c))},'_blank')"><i class="ti ti-map-2"></i> Waze</button>
             <button class="btn-nav btn-nav-primary" onclick="window.open(${argJS(PLACES.getMapsUrl(c))},'_blank')"><i class="ti ti-navigation"></i> Y aller</button>
           </div>
         </div>
-        <div style="font-size:12px;">${contenuHTML}</div>
+        <div>${contenuHTML}</div>
       </div>`;
   }
 
@@ -776,15 +880,9 @@
 
   function backendNoticeHTML(message, linkUrl = '', linkLabel = 'Voir ce cinéma sur AlloCiné →') {
     const link = linkUrl
-      ? `<a href="${escapeHTML(linkUrl)}" target="_blank" style="color:var(--black);font-weight:500;text-decoration:none;">${linkLabel}</a>`
+      ? `<br><a class="lien-allocine" href="${escapeHTML(linkUrl)}" target="_blank" rel="noopener">${linkLabel}</a>`
       : '';
-    return `<div style="font-size:12px;color:var(--gray-500);padding:6px 0;line-height:1.4;">
-      <div style="display:flex;align-items:center;gap:6px;margin-bottom:${link ? '4px' : '0'};">
-        <i class="ti ti-alert-circle" style="font-size:14px;"></i>
-        <span>${escapeHTML(message)}</span>
-      </div>
-      ${link}
-    </div>`;
+    return `<div class="avis">${luneSVG(0, 18)}<div>${escapeHTML(message)}${link}</div></div>`;
   }
 
   function showBackendNotice(container, message, linkQuery = '') {
@@ -798,7 +896,7 @@
     if (!container || searchId !== activeSearchId) return;
 
     // Afficher spinner pendant le chargement
-    container.innerHTML = '<span style="font-size:12px;color:var(--gray-400);padding:4px 0;display:flex;align-items:center;gap:6px;"><i class="ti ti-loader" style="animation:spin 1s linear infinite;"></i> Chargement...</span>';
+    container.innerHTML = '<span class="chargement"><i class="ti ti-loader"></i> Chargement…</span>';
 
     try {
       // 1. Trouver l'ID AlloCiné (avec retry)
@@ -842,14 +940,14 @@
       const filmsHtml = await Promise.all(films.slice(0, 10).map(async f => {
         const titre = f.title || f.name || '';
         // Chercher le poster sur TMDB
-        let posterHtml = `<i class="ti ti-photo" style="font-size:20px;color:var(--gray-300);"></i>`;
+        let posterHtml = `<i class="ti ti-photo"></i>`;
         let tmdbId = null;
         try {
           const tmdbResults = await TMDB.searchMovie(titre);
           if (tmdbResults.length) {
             const poster = TMDB.posterUrl(tmdbResults[0].poster_path, 'w92');
             tmdbId = tmdbResults[0].id;
-            if (poster) posterHtml = `<img src="${escapeHTML(poster)}" alt="${escapeHTML(titre)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;" />`;
+            if (poster) posterHtml = `<img src="${escapeHTML(poster)}" alt="${escapeHTML(titre)}" loading="lazy" />`;
           }
         } catch(e) {}
 
@@ -887,7 +985,7 @@
     const overlay = document.getElementById('film-overlay');
     const popup   = document.getElementById('film-popup');
     currentCinemaForFilm = cinema;
-    popup.innerHTML = `<div style="padding:60px;text-align:center;color:var(--gray-400);"><i class="ti ti-loader" style="font-size:28px;display:block;margin-bottom:10px;"></i>Chargement…</div>`;
+    popup.innerHTML = `<div class="popup-attente"><i class="ti ti-loader"></i>Chargement…</div>`;
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
     try {
@@ -895,10 +993,10 @@
       if (results.length) {
         await openFilmPopup(results[0].id, cinema);
       } else {
-        popup.innerHTML = `<div style="padding:40px;text-align:center;color:var(--gray-400);">Film non trouvé.<button class="popup-close-btn" onclick="closeFilmPopup()" style="display:block;margin:16px auto 0;">Fermer</button></div>`;
+        popup.innerHTML = `<div class="popup-attente">Film non trouvé.</div><button class="popup-close-btn" onclick="closeFilmPopup()">Fermer</button>`;
       }
     } catch(e) {
-      popup.innerHTML = `<div style="padding:40px;text-align:center;color:var(--gray-400);">Erreur.<button class="popup-close-btn" onclick="closeFilmPopup()" style="display:block;margin:16px auto 0;">Fermer</button></div>`;
+      popup.innerHTML = `<div class="popup-attente">Erreur.</div><button class="popup-close-btn" onclick="closeFilmPopup()">Fermer</button>`;
     }
   }
 
@@ -1018,7 +1116,7 @@
   function formatSeancesHTML(seances, filmTitle, cinemaName, fallback=true) {
     if (!seances || !Object.keys(seances).length) {
       if (!fallback) return '';
-      return `<div style="padding:8px 0;"><a href="https://www.allocine.fr/recherche/?q=${encodeURIComponent(filmTitle||cinemaName)}" target="_blank" style="font-size:12px;color:var(--gray-500);">Voir sur AlloCiné →</a></div>`;
+      return `<a class="lien-allocine" href="https://www.allocine.fr/recherche/?q=${encodeURIComponent(filmTitle||cinemaName)}" target="_blank" rel="noopener">Voir sur AlloCiné →</a>`;
     }
     return Object.entries(seances).map(([jour, horaires]) => `
       <div class="seances-day-row">
@@ -1034,7 +1132,7 @@
     const overlay = document.getElementById('film-overlay');
     const popup   = document.getElementById('film-popup');
     currentCinemaForFilm = cinema;
-    popup.innerHTML = `<div style="padding:60px;text-align:center;color:var(--gray-400);"><i class="ti ti-loader" style="font-size:28px;display:block;margin-bottom:10px;"></i>Chargement…</div>`;
+    popup.innerHTML = `<div class="popup-attente"><i class="ti ti-loader"></i>Chargement…</div>`;
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
     try {
@@ -1064,21 +1162,20 @@
               </div>
             </div>
             <div class="seances-panel" id="popup-seances-panel">
-              <div style="font-size:12px;color:var(--gray-400);padding:8px 0;">Chargement des séances…</div>
+              <div class="chargement"><i class="ti ti-loader"></i> Chargement des séances…</div>
             </div>
           </div>
         </div>` : `
-        <div style="padding:14px 18px;border-top:0.5px solid var(--gray-200);">
-          <a href="https://www.allocine.fr/recherche/?q=${encodeURIComponent(film.title)}" target="_blank"
-             style="display:inline-flex;align-items:center;gap:6px;background:var(--black);color:#fff;padding:9px 16px;border-radius:var(--radius-md);font-size:13px;font-weight:500;text-decoration:none;">
+        <div class="popup-corps">
+          <a href="https://www.allocine.fr/recherche/?q=${encodeURIComponent(film.title)}" target="_blank" rel="noopener" class="btn btn-primary">
             <i class="ti ti-external-link"></i> Voir les séances sur AlloCiné
           </a>
         </div>`;
 
       popup.innerHTML = `
         <div class="popup-top">
-          <div class="popup-poster" style="${poster ? 'padding:0;' : 'background:var(--gray-200);'}">
-            ${poster ? `<img src="${escapeHTML(poster)}" alt="${escapeHTML(film.title)}" style="width:100%;height:100%;object-fit:cover;" />` : `<i class="ti ti-photo"></i>`}
+          <div class="popup-poster">
+            ${poster ? `<img src="${escapeHTML(poster)}" alt="${escapeHTML(film.title)}" />` : `<i class="ti ti-photo"></i>`}
           </div>
           <div class="popup-header">
             <span class="popup-badge">À l'affiche</span>
@@ -1086,7 +1183,7 @@
             <div class="popup-tags">
               ${genres.split(', ').slice(0,2).map(g=>`<span class="popup-tag">${escapeHTML(g)}</span>`).join('')}
               ${duree ? `<span class="popup-tag">${duree}</span>` : ''}
-              <span class="popup-tag">★ ${note}/5</span>
+              ${film.vote_average ? `<span class="popup-tag">${luneNoteSVG(note, 5, 18)}${note.replace('.', ',')} sur 5</span>` : ''}
             </div>
             <div class="popup-crew">
               ${director ? `<div class="popup-crew-row"><strong>Réalisateur ·</strong> ${escapeHTML(director.name)}</div>` : ''}
@@ -1118,7 +1215,7 @@
         });
       }
     } catch(e) {
-      popup.innerHTML = `<div style="padding:40px;text-align:center;color:var(--gray-400);">Impossible de charger ce film.<button class="popup-close-btn" onclick="closeFilmPopup()" style="display:block;margin:16px auto 0;">Fermer</button></div>`;
+      popup.innerHTML = `<div class="popup-attente">Impossible de charger ce film.</div><button class="popup-close-btn" onclick="closeFilmPopup()">Fermer</button>`;
     }
   }
 
@@ -1130,10 +1227,10 @@
     const ouvertLabel = cinema.ouvert === true ? 'Ouvert' : cinema.ouvert === false ? 'Fermé' : 'Horaires inconnus';
 
     popup.innerHTML = `
-      <div class="cinema-popup-header" style="position:relative;">
-        <button class="cinema-popup-close" onclick="closeCinemaPopup()"><i class="ti ti-x"></i></button>
+      <div class="cinema-popup-header nuit">
+        <button class="cinema-popup-close" aria-label="Fermer" onclick="closeCinemaPopup()"><i class="ti ti-x"></i></button>
         <div class="cinema-popup-name">${escapeHTML(cinema.nom)}</div>
-        <div class="cinema-popup-addr"><i class="ti ti-map-pin"></i>${escapeHTML(cinema.adresse)}</div>
+        <div class="cinema-popup-addr">${escapeHTML(cinema.adresse)}</div>
         <div class="cinema-popup-chips">
           <span class="chip chip-dist"><i class="ti ti-walk"></i>${PLACES.formatDist(cinema.dist)}</span>
           <span class="chip ${ouvertClass}">${ouvertLabel}</span>
@@ -1150,9 +1247,7 @@
       <div class="cinema-popup-body">
         <div class="cinema-popup-films-label">Films à l'affiche</div>
         <div id="cinema-popup-films">
-          <div style="font-size:12px;color:var(--gray-400);padding:16px 0;display:flex;align-items:center;gap:6px;">
-            <i class="ti ti-loader"></i> Chargement des films et séances…
-          </div>
+          <div class="chargement"><i class="ti ti-loader"></i> Chargement des films et séances…</div>
         </div>
       </div>`;
 
@@ -1227,22 +1322,22 @@
         const hTomorrow = seancesTomorrow.map(s=>s.heure);
 
         // Poster TMDB
-        let posterHtml = `<i class="ti ti-photo" style="font-size:20px;color:var(--gray-300);margin:auto;display:flex;"></i>`;
+        let posterHtml = `<i class="ti ti-photo"></i>`;
         let tmdbId = null;
         try {
           const tmdbResults = await TMDB.searchMovie(titre);
           if (tmdbResults.length) {
             const poster = TMDB.posterUrl(tmdbResults[0].poster_path, 'w92');
             tmdbId = tmdbResults[0].id;
-            if (poster) posterHtml = `<img src="${escapeHTML(poster)}" alt="${escapeHTML(titre)}" style="width:100%;height:100%;object-fit:cover;" />`;
+            if (poster) posterHtml = `<img src="${escapeHTML(poster)}" alt="${escapeHTML(titre)}" />`;
           }
         } catch(e) {}
 
         const horairesBtnToday = seancesToday.map(s =>
-          `<button class="seance-pill" onclick="openReservation(${argJS(titre)},${argJS(cinema.nom)},${argJS(s.heure)})">${escapeHTML(s.heure)}${s.version ? ` <span style="font-size:10px;opacity:0.7;">${escapeHTML(s.version)}</span>` : ''}</button>`
+          `<button class="seance-pill" onclick="openReservation(${argJS(titre)},${argJS(cinema.nom)},${argJS(s.heure)})">${escapeHTML(s.heure)}${s.version ? ` <span class="version">${escapeHTML(s.version)}</span>` : ''}</button>`
         ).join('');
         const horairesBtnTomorrow = seancesTomorrow.map(s =>
-          `<button class="seance-pill" onclick="openReservation(${argJS(titre)},${argJS(cinema.nom)},${argJS(s.heure)})">${escapeHTML(s.heure)}${s.version ? ` <span style="font-size:10px;opacity:0.7;">${escapeHTML(s.version)}</span>` : ''}</button>`
+          `<button class="seance-pill" onclick="openReservation(${argJS(titre)},${argJS(cinema.nom)},${argJS(s.heure)})">${escapeHTML(s.heure)}${s.version ? ` <span class="version">${escapeHTML(s.version)}</span>` : ''}</button>`
         ).join('');
 
         const cinemaClic = {id:cinema.id,nom:cinema.nom,adresse:cinema.adresse,location:cinema.location,dist:cinema.dist,ouvert:cinema.ouvert};
@@ -1251,12 +1346,12 @@
           : `openFilmPopupByTitle(${argJS(titre)}, ${argJS(cinemaClic)})`;
 
         return `<div class="cinema-popup-film-row">
-          <div class="cinema-popup-film-poster" style="cursor:pointer;" onclick="${clickFn}">${posterHtml}</div>
+          <div class="cinema-popup-film-poster" onclick="${clickFn}">${posterHtml}</div>
           <div class="cinema-popup-film-info">
-            <div class="cinema-popup-film-title" style="cursor:pointer;" onclick="${clickFn}">${escapeHTML(titre)}</div>
-            ${hToday.length ? `<div style="margin-bottom:4px;"><span style="font-size:10px;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.3px;margin-right:6px;">${foundDate === todayStr ? "Aujourd'hui" : foundDate === tomorrowStr ? "Demain" : new Date(foundDate+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</span><div class="cinema-popup-film-horaires">${horairesBtnToday}</div></div>` : ''}
-            ${hTomorrow.length ? `<div><span style="font-size:10px;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.3px;margin-right:6px;">Demain</span><div class="cinema-popup-film-horaires">${horairesBtnTomorrow}</div></div>` : ''}
-            ${!hToday.length && !hTomorrow.length ? `<span style="font-size:12px;color:var(--gray-400);">Pas de séance trouvée</span>` : ''}
+            <div class="cinema-popup-film-title" onclick="${clickFn}">${escapeHTML(titre)}</div>
+            ${hToday.length ? `<div class="cinema-popup-jour"><div class="day-label">${foundDate === todayStr ? "Aujourd'hui" : foundDate === tomorrowStr ? "Demain" : new Date(foundDate+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</div><div class="cinema-popup-film-horaires">${horairesBtnToday}</div></div>` : ''}
+            ${hTomorrow.length ? `<div class="cinema-popup-jour"><div class="day-label">Demain</div><div class="cinema-popup-film-horaires">${horairesBtnTomorrow}</div></div>` : ''}
+            ${!hToday.length && !hTomorrow.length ? `<span class="popup-showtimes-muted">Pas de séance trouvée</span>` : ''}
           </div>
         </div>`;
       }));
@@ -1315,7 +1410,7 @@
   function addToAgenda() {
     const btn = document.getElementById('btn-add-agenda');
     btn.innerHTML='<i class="ti ti-check"></i> Ajouté à votre agenda !';
-    btn.style.cssText='background:var(--green-bg);color:var(--green);border:0.5px solid #c8e6c9;width:100%;justify-content:center;';
+    btn.style.cssText='background:var(--green-bg);color:var(--green);';
     btn.onclick=null;
     if(pendingReservation){
       const billets=JSON.parse(localStorage.getItem('cinepro_billets')||'[]');

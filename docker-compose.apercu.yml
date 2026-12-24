@@ -1,0 +1,29 @@
+# Aperçu de la branche « refonte » à côté du site en service, sans y toucher.
+# À lancer sur omen depuis un clone à part (~/cinema-refonte), jamais depuis ~/cinema :
+#   docker compose -f docker-compose.apercu.yml up -d --build
+# Seules les pages sont dupliquées : les données viennent du backend du site en service,
+# joint par son réseau Docker (cinema_default). Le site principal doit donc être lancé.
+name: cinema-apercu
+
+services:
+  web-apercu:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+    image: cinema-web:apercu
+    container_name: cinema-web-apercu
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8097:8080"
+    networks:
+      - cinema
+      - omen-apps
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  cinema:
+    name: cinema_default
+    external: true
+  omen-apps:
+    external: true
