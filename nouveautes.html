@@ -127,7 +127,7 @@
     </div>
     <div style="padding:14px 22px;display:flex;flex-direction:column;gap:8px;">
       <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="confirmReservation()"><i class="ti ti-external-link"></i> Aller à la réservation</button>
-      <p style="font-size:11px;color:var(--gray-400);text-align:center;">Vous serez redirigé vers AlloCiné pour finaliser votre réservation.</p>
+      <p style="font-size:11px;color:var(--gray-400);text-align:center;">Vous serez redirigé vers le site de réservation pour finaliser votre réservation.</p>
       <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="closeResaOverlay()">Annuler</button>
     </div>
   </div>
@@ -344,12 +344,12 @@
   function closeFilmPopup() { document.getElementById('film-overlay').classList.remove('open'); document.body.style.overflow=''; }
   function closeOnBg(e) { if(e.target===document.getElementById('film-overlay')) closeFilmPopup(); }
 
-  function openReservation(film, cinema, heure, lien = '') {
-    pendingReservation = { film, cinema, heure, lien };
+  function openReservation(film, cinema, heure, lien = '', jour = dateLocale()) {
+    pendingReservation = { film, cinema, heure, lien, jour };
     document.getElementById('resa-film').textContent   = film;
     document.getElementById('resa-cinema').textContent = cinema;
     document.getElementById('resa-heure').textContent  = heure;
-    document.getElementById('resa-date').textContent   = new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    document.getElementById('resa-date').textContent   = new Date(`${jour}T12:00:00`).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
     document.getElementById('film-overlay').classList.remove('open');
     document.getElementById('resa-overlay').classList.add('open');
   }
@@ -378,7 +378,7 @@
     btn.onclick=null;
     if(pendingReservation){
       const billets=JSON.parse(localStorage.getItem('cinepro_billets')||'[]');
-      billets.unshift({...pendingReservation,date:new Date().toLocaleDateString('fr-FR')});
+      billets.unshift({...pendingReservation,date:new Date(`${pendingReservation.jour}T12:00:00`).toLocaleDateString('fr-FR')});
       localStorage.setItem('cinepro_billets',JSON.stringify(billets));
     }
   }
@@ -442,7 +442,7 @@
         zone.innerHTML = `<span style="color:#777;">Pas de séance trouvée aujourd'hui ou demain pour <em>${escapeHTML(titre)}</em> à moins de 10 km.</span>`;
         return;
       }
-      const bouton = (cinema, h) => `<button onclick="openReservation(${argJS(titre)},${argJS(cinema.nom)},${argJS(h.label)},${argJS(h.lien)})" style="font-size:12px;padding:4px 10px;border-radius:5px;border:1px solid #ddd;background:#fff;cursor:pointer;color:#222;">${escapeHTML(h.label)}</button>`;
+      const bouton = (cinema, h) => `<button onclick="openReservation(${argJS(titre)},${argJS(cinema.nom)},${argJS(h.label)},${argJS(h.lien)},${argJS(h.jour)})" style="font-size:12px;padding:4px 10px;border-radius:5px;border:1px solid #ddd;background:#fff;cursor:pointer;color:#222;">${escapeHTML(h.label)}</button>`;
       zone.innerHTML = trouves.slice(0, 5).map(({ cinema, seances }) => `
         <div style="margin-bottom:14px;">
           <div style="font-size:12px;font-weight:600;color:#333;">${escapeHTML(cinema.nom)} · ${PLACES.formatDist(cinema.dist)}</div>

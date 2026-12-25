@@ -31,7 +31,7 @@ function horairesDuJour(showtimes, jour) {
     const heure = debut.slice(11, 16).replace(':', 'h');
     const version = (seance.diffusionVersion || '').toUpperCase();
     const label = version ? `${heure} ${version}` : heure;
-    if (!parCle.has(label)) parCle.set(label, { heure, version, label, lien: seance.bookingUrl || '' });
+    if (!parCle.has(label)) parCle.set(label, { heure, version, label, jour, lien: seance.bookingUrl || '' });
   }
   return [...parCle.values()].sort((a, b) => a.label.localeCompare(b.label));
 }

@@ -246,7 +246,7 @@
     </div>
     <div style="padding:14px 22px;display:flex;flex-direction:column;gap:8px;">
       <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="confirmReservation()"><i class="ti ti-external-link"></i> Aller à la réservation</button>
-      <p style="font-size:11px;color:var(--gray-400);text-align:center;">Vous serez redirigé vers AlloCiné pour finaliser votre réservation.</p>
+      <p style="font-size:11px;color:var(--gray-400);text-align:center;">Vous serez redirigé vers le site de réservation pour finaliser votre réservation.</p>
       <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="closeResaOverlay()">Annuler</button>
     </div>
   </div>
@@ -927,7 +927,7 @@
       <div class="seances-day-row">
         <span class="seances-day-label">${escapeHTML(jour)}</span>
         <div class="seances-pills">
-          ${horaires.map(h => `<button class="seance-pill" onclick="openReservation(${argJS(filmTitle||'')},${argJS(cinemaName)},${argJS(h.label)},${argJS(h.lien)})">${escapeHTML(h.label)}</button>`).join('')}
+          ${horaires.map(h => `<button class="seance-pill" onclick="openReservation(${argJS(filmTitle||'')},${argJS(cinemaName)},${argJS(h.label)},${argJS(h.lien)},${argJS(h.jour)})">${escapeHTML(h.label)}</button>`).join('')}
         </div>
       </div>`).join('');
   }
@@ -1012,7 +1012,7 @@
               <div class="seances-day">
                 <div class="day-label">${escapeHTML(jour)}</div>
                 <div class="horaires">
-                  ${horaires.map(h => `<button class="horaire-btn" onclick="openReservation(${argJS(film.title)},${argJS(cinema.nom)},${argJS(h.label)},${argJS(h.lien)})">${escapeHTML(h.label)}</button>`).join('')}
+                  ${horaires.map(h => `<button class="horaire-btn" onclick="openReservation(${argJS(film.title)},${argJS(cinema.nom)},${argJS(h.label)},${argJS(h.lien)},${argJS(h.jour)})">${escapeHTML(h.label)}</button>`).join('')}
                 </div>
               </div>`).join('');
             const message = seances === false ? SEANCES_INDISPONIBLES : 'Aucune séance trouvée pour ce film dans ce cinéma.';
@@ -1117,7 +1117,7 @@
         } catch(e) {}
 
         const boutons = seances => seances.map(s =>
-          `<button class="seance-pill" onclick="openReservation(${argJS(titre)},${argJS(cinema.nom)},${argJS(s.heure)},${argJS(s.lien)})">${escapeHTML(s.heure)}${s.version ? ` <span style="font-size:10px;opacity:0.7;">${escapeHTML(s.version)}</span>` : ''}</button>`
+          `<button class="seance-pill" onclick="openReservation(${argJS(titre)},${argJS(cinema.nom)},${argJS(s.heure)},${argJS(s.lien)},${argJS(s.jour)})">${escapeHTML(s.heure)}${s.version ? ` <span style="font-size:10px;opacity:0.7;">${escapeHTML(s.version)}</span>` : ''}</button>`
         ).join('');
 
         const cinemaClic = {id:cinema.id,nom:cinema.nom,adresse:cinema.adresse,location:cinema.location,dist:cinema.dist,ouvert:cinema.ouvert};
@@ -1162,12 +1162,12 @@
   }
   function closeSynopsisOnBg(e) { if(e.target===document.getElementById('synopsis-overlay')){ document.getElementById('synopsis-overlay').classList.remove('open'); document.body.style.overflow=''; } }
 
-  function openReservation(film, cinema, heure, lien = '') {
-    pendingReservation = { film, cinema, heure, lien };
+  function openReservation(film, cinema, heure, lien = '', jour = dateLocale()) {
+    pendingReservation = { film, cinema, heure, lien, jour };
     document.getElementById('resa-film').textContent   = film;
     document.getElementById('resa-cinema').textContent = cinema;
     document.getElementById('resa-heure').textContent  = heure;
-    document.getElementById('resa-date').textContent   = new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    document.getElementById('resa-date').textContent   = new Date(`${jour}T12:00:00`).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
     document.getElementById('resa-overlay').classList.add('open');
     document.body.style.overflow = 'hidden';
   }
@@ -1194,7 +1194,7 @@
     btn.onclick=null;
     if(pendingReservation){
       const billets=JSON.parse(localStorage.getItem('cinepro_billets')||'[]');
-      billets.unshift({...pendingReservation,date:new Date().toLocaleDateString('fr-FR')});
+      billets.unshift({...pendingReservation,date:new Date(`${pendingReservation.jour}T12:00:00`).toLocaleDateString('fr-FR')});
       localStorage.setItem('cinepro_billets',JSON.stringify(billets));
     }
   }
