@@ -82,8 +82,8 @@ const GABARIT = (function () {
             <div class="popup-ligne"><i class="ti ti-calendar"></i><span class="cle">Date</span><span class="valeur" id="resa-date"></span></div>
           </div>
           <div class="popup-pied">
-            <button class="btn btn-primary btn-large" onclick="confirmReservation()"><i class="ti ti-external-link"></i> Réserver sur AlloCiné</button>
-            <p class="popup-aide">Vous serez redirigé vers AlloCiné pour finaliser votre réservation.</p>
+            <button class="btn btn-primary btn-large" onclick="confirmReservation()"><i class="ti ti-external-link"></i> Aller à la réservation</button>
+            <p class="popup-aide">Vous serez redirigé vers le site de réservation pour finaliser votre réservation.</p>
             <button class="btn btn-secondary btn-large" onclick="closeResaOverlay()">Annuler</button>
           </div>
         </div>
@@ -101,7 +101,7 @@ const GABARIT = (function () {
             <div class="cinema" id="retour-cinema"></div>
             <dl>
               <div><dt>Séance</dt><dd id="retour-heure"></dd></div>
-              <div><dt>Date</dt><dd>Aujourd'hui</dd></div>
+              <div><dt>Date</dt><dd id="retour-date"></dd></div>
             </dl>
           </div>
           <div class="popup-pied">

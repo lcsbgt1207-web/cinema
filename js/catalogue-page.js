@@ -671,9 +671,9 @@ async function runCatalogueLocationSearch(target = {}) {
 
     const returnedCount = Array.isArray(ranked) ? ranked.length : 0;
     if (!returnedCount) {
-      // Des cinémas trouvés, mais aucun reconnu par l'API des séances : c'est elle qui est indisponible.
+      // Des programmes ont échoué et aucun n'est arrivé : ce sont les séances qui sont indisponibles.
       const extraction = window.NEARBY_CATALOGUE_STATS?.extraction;
-      const seancesIndisponibles = extraction?.cinemasAnalysed > 0 && extraction.cinemasWithAllocineId === 0;
+      const seancesIndisponibles = extraction?.cinemaFailures > 0 && extraction.cinemasWithShowtimes === 0;
       const messageIndisponible = `Séances indisponibles pour le moment : impossible de savoir quels films passent près de ${targetLabel}.`;
       const restored = restoreStableCatalogueIfPossible(seancesIndisponibles
         ? `${messageIndisponible} Les anciens résultats sont conservés.`

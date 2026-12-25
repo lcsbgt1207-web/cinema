@@ -379,3 +379,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 /* Lien vers AlloCiné quand les horaires manquent */
 .lien-allocine { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .lien-allocine:hover { color: var(--accent); }
+
+/* Mention de la source des horaires, sous chaque liste */
+.credit-seances { font-size: 12px; opacity: 0.75; margin: 12px 0 0; }
+.credit-seances a { color: inherit; text-decoration: underline; }
