@@ -33,6 +33,7 @@ function confirmReservation() {
   closeResaOverlay();
   setTimeout(() => {
     remplirReservation('retour');
+    document.getElementById('retour-date').textContent = jourLisible(pendingReservation.jour);
     ouvrirFenetre('retour-overlay', true);
   }, 800);
 }

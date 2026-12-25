@@ -1183,114 +1183,6 @@
     return rawShowtimes.map(normalizeShowtimeItem).filter(Boolean);
   }
 
-  function injectNearbyCatalogueStyles() {
-    if (document.getElementById('nearby-catalogue-29-style')) return;
-    const style = document.createElement('style');
-    style.id = 'nearby-catalogue-29-style';
-    style.textContent = `
-      .nearby-catalogue-panel{max-width:1120px;margin:28px auto;padding:0 18px;font-family:inherit;color:#151515;}
-      .nearby-catalogue-box{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:28px;box-shadow:0 18px 60px rgba(0,0,0,.08);overflow:hidden;}
-      .nearby-catalogue-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;padding:24px 26px;border-bottom:1px solid rgba(0,0,0,.07);}
-      .nearby-catalogue-head h2{margin:0;font-size:24px;letter-spacing:-.03em;}
-      .nearby-catalogue-head p{margin:6px 0 0;color:#777;font-size:14px;}
-      .nearby-catalogue-stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
-      .nearby-catalogue-stat{border:1px solid rgba(0,0,0,.08);border-radius:999px;padding:9px 13px;background:#fafafa;font-size:13px;white-space:nowrap;}
-      .nearby-catalogue-stat strong{font-size:16px;margin-right:4px;}
-      .nearby-catalogue-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;padding:20px;}
-      .nearby-movie-card{border:1px solid rgba(0,0,0,.08);border-radius:22px;padding:14px;background:#fff;display:grid;grid-template-columns:64px 1fr;gap:12px;min-height:145px;}
-      .nearby-movie-poster{width:64px;height:96px;border-radius:14px;object-fit:cover;background:#f3f3f3;border:1px solid rgba(0,0,0,.06);}
-      .nearby-movie-poster-empty{width:64px;height:96px;border-radius:14px;background:linear-gradient(135deg,#f5f5f5,#e9e9e9);border:1px solid rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;color:#999;font-size:22px;}
-      .nearby-movie-body{display:flex;flex-direction:column;gap:8px;min-width:0;}
-      .nearby-movie-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;}
-      .nearby-movie-title{font-weight:800;font-size:16px;line-height:1.2;letter-spacing:-.02em;}
-      .nearby-badge{border-radius:999px;padding:6px 9px;font-size:12px;font-weight:800;white-space:nowrap;}
-      .nearby-badge-rated{background:#e9f8ef;color:#147a3c;}
-      .nearby-badge-new{background:#fff3d8;color:#8a5a00;}
-      .nearby-movie-meta{color:#666;font-size:13px;line-height:1.45;}
-      .nearby-movie-cinemas{color:#333;font-size:13px;line-height:1.45;}
-      .nearby-movie-synopsis{color:#777;font-size:12.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
-      .nearby-missing-box{padding:18px 24px;border-top:1px solid rgba(0,0,0,.07);background:#fafafa;}
-      .nearby-missing-box h3{margin:0 0 8px;font-size:16px;}
-      .nearby-missing-list{margin:0;color:#666;font-size:13px;line-height:1.6;}
-      @media(max-width:720px){.nearby-catalogue-head{flex-direction:column}.nearby-catalogue-stats{justify-content:flex-start}.nearby-catalogue-list{grid-template-columns:1fr}.nearby-catalogue-panel{padding:0 12px}}
-    `;
-    document.head.appendChild(style);
-  }
-
-  function getRenderMount() {
-    let mount = document.getElementById('nearby-catalogue-results');
-    if (mount) return mount;
-
-    mount = document.createElement('section');
-    mount.id = 'nearby-catalogue-results';
-    mount.className = 'nearby-catalogue-panel';
-
-    const hero = document.querySelector('main') || document.body;
-    hero.appendChild(mount);
-    return mount;
-  }
-
-  function renderNearbyRankedMovies(ranked, stats) {
-    if (typeof document === 'undefined') return;
-    injectNearbyCatalogueStyles();
-    const mount = getRenderMount();
-    const missing = ranked.filter(movie => movie.enrichmentStatus === 'missing');
-
-    const cards = ranked.map((movie, index) => {
-      const hasRating = movie.ratingValue !== null && movie.ratingValue !== undefined;
-      const badge = hasRating
-        ? `<span class="nearby-badge nearby-badge-rated">★ ${escapeHTML(movie.ratingValue)} ${escapeHTML(movie.ratingSource || '')}</span>`
-        : (movie.enrichmentStatus === 'tmdb-enriched'
-          ? '<span class="nearby-badge nearby-badge-rated">TMDB trouvé</span>'
-          : '<span class="nearby-badge nearby-badge-new">À vérifier</span>');
-      const cinemas = movie.cinemas.map(c => c.nom).join(', ');
-      const displayTitle = movie.tmdbDraft?.titre || movie.matchedTitle || movie.title;
-      const year = movie.tmdbDraft?.annee || movie.localFilm?.annee || movie.localFilm?.year || '';
-      const matched = movie.localFilm
-        ? `Catalogue local${year ? ` · ${year}` : ''}`
-        : (movie.tmdbDraft?.titre ? `TMDB fusionné${year ? ` · ${year}` : ''}` : 'Absent du catalogue');
-      const poster = movie.poster || movie.tmdbDraft?.poster || movie.localFilm?.poster || '';
-      const synopsis = movie.tmdbDraft?.synopsis || movie.localFilm?.synopsis || movie.localFilm?.desc || '';
-      return `
-        <article class="nearby-movie-card">
-          ${poster ? `<img class="nearby-movie-poster" src="${escapeHTML(poster)}" alt="Affiche ${escapeHTML(displayTitle)}" loading="lazy">` : '<div class="nearby-movie-poster-empty">🎬</div>'}
-          <div class="nearby-movie-body">
-            <div class="nearby-movie-top">
-              <div class="nearby-movie-title">${index + 1}. ${escapeHTML(displayTitle)}</div>
-              ${badge}
-            </div>
-            <div class="nearby-movie-meta">Séance : ${escapeHTML(movie.title)} · ${escapeHTML(matched)}</div>
-            ${synopsis ? `<div class="nearby-movie-synopsis">${escapeHTML(synopsis)}</div>` : ''}
-            <div class="nearby-movie-cinemas">${escapeHTML(cinemas || 'Cinéma non précisé')}</div>
-          </div>
-        </article>
-      `;
-    }).join('');
-
-    mount.innerHTML = `
-      <div class="nearby-catalogue-box">
-        <div class="nearby-catalogue-head">
-          <div>
-            <h2>Films proches trouvés</h2>
-            <p>ZIP 4.9 : films avec au moins une séance proche dans les prochains jours, avec horaires lisibles.</p>
-          </div>
-          <div class="nearby-catalogue-stats">
-            <div class="nearby-catalogue-stat"><strong>${stats.total}</strong> films</div>
-            <div class="nearby-catalogue-stat"><strong>${stats.rated}</strong> classés</div>
-            <div class="nearby-catalogue-stat"><strong>${stats.tmdbEnriched || 0}</strong> fusionnés TMDB</div>
-            <div class="nearby-catalogue-stat"><strong>${stats.missing}</strong> à vérifier</div>
-          </div>
-        </div>
-        <div class="nearby-catalogue-list">${cards || '<p>Aucun film trouvé.</p>'}</div>
-        ${missing.length ? `
-          <div class="nearby-missing-box">
-            <h3>Films absents de js/data.js</h3>
-            <p class="nearby-missing-list">${escapeHTML(missing.map(m => m.title).join(' · '))}</p>
-          </div>` : ''}
-      </div>
-    `;
-  }
-
   function buildMissingCatalogueDraft(ranked) {
     return ranked
       .filter(movie => movie.enrichmentStatus === 'missing' || movie.enrichmentStatus === 'tmdb-enriched')
@@ -1908,7 +1800,6 @@
       console.warn('[Catalogue proche] Impossible de sauvegarder le catalogue runtime :', storageError?.message || storageError);
     }
 
-    renderNearbyRankedMovies(ranked, { ...stats, runtimeTotal: runtimeFusion.total, runtimeTmdbAdded: runtimeFusion.tmdbRuntimeCount });
     return ranked;
   }
 
