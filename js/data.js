@@ -2,12 +2,6 @@
    CinéProche — Données & utilitaires partagés
    ═══════════════════════════════════════ */
 
-// ── Couleurs affiches ──
-const POSTER_COLORS = {
-  p1: '#c9bfb0', p2: '#b0bec9', p3: '#c9b0bc',
-  p4: '#b0c9c2', p5: '#c4c9b0', p6: '#bdb0c9'
-};
-
 // ── Films ──
 const FILMS = [
   {
@@ -605,7 +599,6 @@ const CINEMAS = [
 function getFilmById(id) { return FILMS.find(f => f.id === id); }
 
 function buildPopupHTML(film) {
-  const bg = POSTER_COLORS[film.color] || '#ccc';
   const title = film.titre || film.title || 'Film sans titre';
   const posterHTML = film.poster
     ? `<img src="${escapeHTML(film.poster)}" alt="Affiche du film ${escapeHTML(title)}" loading="lazy">`
@@ -614,7 +607,7 @@ function buildPopupHTML(film) {
   const ratingValue = getPopupBestRating(film);
   const ratingSource = film.bestNoteSource || film.nearbyRatingSource || film.ratingSource || (film.imdb ? 'IMDb' : film.tmdb ? 'TMDB' : film.lb ? 'Letterboxd' : film.sc ? 'Note' : '');
   const ratingHTML = ratingValue !== null
-    ? `<span class="popup-rating-pill"><i class="ti ti-star-filled"></i> ${escapeHTML(ratingValue.toFixed(1))}/10${ratingSource ? ` · ${escapeHTML(ratingSource)}` : ''}</span>`
+    ? `<span class="popup-rating-pill">${luneNoteSVG(ratingValue, 10, 20)} ${escapeHTML(ratingValue.toFixed(1).replace('.', ','))}/10${ratingSource ? ` · ${escapeHTML(ratingSource)}` : ''}</span>`
     : '';
 
   const genre = film.genre || (Array.isArray(film.genres) ? film.genres.join(', ') : '') || 'Genre inconnu';
@@ -626,7 +619,7 @@ function buildPopupHTML(film) {
 
   return `
     <div class="film-popup-layout">
-      <div class="film-popup-poster" style="background:${bg};">
+      <div class="film-popup-poster">
         ${posterHTML}
       </div>
 
@@ -949,7 +942,7 @@ function buildPopupSeancesHTML(cinemas) {
       const uid = `popup-${cinemaIndex}-${String(nom).replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
 
       const horairesHTML = groups.length
-        ? `<div class="popup-next-showtime">🎬 Prochaine séance : <strong>${escapeHTML(nextLabel)}</strong></div>
+        ? `<div class="popup-next-showtime">Prochaine séance : <strong>${escapeHTML(nextLabel)}</strong></div>
            <div class="popup-showtime-day-tabs" role="tablist">${groups.map((group, index) => `
              <button type="button" class="popup-day-tab${index === 0 ? ' active' : ''}" data-day-target="${escapeHTML(uid)}-${index}">${escapeHTML(group.label)}</button>
            `).join('')}</div>
@@ -1097,7 +1090,6 @@ function addToAgenda() {
   btn.innerHTML = '<i class="ti ti-check"></i> Ajouté à votre agenda !';
   btn.style.background = 'var(--green-bg)';
   btn.style.color = 'var(--green)';
-  btn.style.border = '0.5px solid #c8e6c9';
   btn.onclick = null;
   // Sauvegarde en localStorage
   if (pendingReservation) {

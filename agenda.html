@@ -4,291 +4,97 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mon agenda — CinéProche</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/style.css?v=6.0.0" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
   <style>
-    /* ── ÉCRANS ── */
     .screen { display: none; }
     .screen.active { display: block; }
 
-    /* ── LOGIN ── */
-    .login-wrap {
-      min-height: calc(100vh - 60px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 40px 24px;
-    }
-    .login-box {
-      width: 100%;
-      max-width: 360px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0;
-    }
-    .login-icon {
-      width: 52px;
-      height: 52px;
-      background: var(--gray-100);
-      border: 0.5px solid var(--gray-200);
-      border-radius: var(--radius-lg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 16px;
-      font-size: 24px;
-      color: var(--gray-500);
-    }
-    .login-title { font-size: 18px; font-weight: 500; color: var(--black); text-align: center; margin-bottom: 6px; }
-    .login-sub { font-size: 13px; color: var(--gray-500); text-align: center; margin-bottom: 28px; line-height: 1.5; max-width: 280px; }
-    .login-form { width: 100%; display: flex; flex-direction: column; gap: 12px; }
-    .input-group { display: flex; flex-direction: column; gap: 5px; }
-    .input-group label { font-size: 12px; font-weight: 500; color: var(--gray-700); }
-    .input-group input {
-      border: 0.5px solid var(--gray-200);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-      font-size: 13px;
-      color: var(--black);
-      background: var(--white);
-      outline: none;
-      transition: border-color var(--transition);
-      width: 100%;
-    }
-    .input-group input:focus { border-color: var(--black); }
+    /* Ouverture */
+    .login-wrap { min-height: 66vh; display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+    .login-box { max-width: 520px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+    .login-box > svg { width: 96px; height: 96px; margin-bottom: 28px; }
+    .login-box .croissant { fill: var(--brume); }
+    .login-sub { margin: 18px 0 32px; max-width: 26em; font-size: 17px; color: var(--gray-500); }
 
-    /* ── AGENDA ── */
-    .agenda-page { padding-bottom: 48px; }
-    .agenda-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 0;
-      border-bottom: 0.5px solid var(--gray-200);
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .agenda-title { font-size: 16px; font-weight: 500; color: var(--black); }
-    .week-nav { display: flex; align-items: center; gap: 8px; }
-    .week-nav button {
-      background: none;
-      border: 0.5px solid var(--gray-200);
-      border-radius: var(--radius-md);
-      padding: 7px 10px;
-      cursor: pointer;
-      font-size: 13px;
-      color: var(--gray-500);
-      transition: background var(--transition);
-    }
-    .week-nav button:hover { background: var(--gray-50); }
-    .week-label { font-size: 13px; color: var(--gray-500); min-width: 170px; text-align: center; }
+    /* Semaine */
+    .agenda-page { padding-top: 32px; }
+    .agenda-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 48px; }
+    .agenda-title { max-width: 9em; }
+    .week-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .week-nav button { width: 44px; height: 44px; border: 1px solid var(--gray-200); border-radius: 50%; background: none; color: var(--black); font-size: 18px; display: flex; align-items: center; justify-content: center; }
+    .week-nav button:hover { border-color: var(--or); }
+    .week-label { min-width: 150px; text-align: center; font-weight: 500; }
 
-    /* Grille agenda */
-    .agenda-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      border: 0.5px solid var(--gray-200);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      margin-top: 20px;
-    }
-    .day-col { border-right: 0.5px solid var(--gray-200); display: flex; flex-direction: column; }
-    .day-col:last-child { border-right: none; }
-    .day-header {
-      padding: 10px 8px 9px;
-      border-bottom: 0.5px solid var(--gray-200);
-      text-align: center;
-      background: var(--gray-50);
-    }
-    .day-name { font-size: 10px; font-weight: 500; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
-    .day-num {
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--black);
-      width: 28px;
-      height: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      margin: 0 auto;
-    }
-    .day-col.today .day-num { background: var(--black); color: var(--white); font-size: 13px; }
-    .day-slots { flex: 1; padding: 7px 5px; display: flex; flex-direction: column; gap: 5px; min-height: 200px; }
+    .agenda-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 40px; }
+    .day-col { min-width: 0; border-left: 1px solid var(--gray-200); display: flex; flex-direction: column; }
+    .day-col:first-child { border-left: 0; }
+    .day-header { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-bottom: 20px; color: var(--gray-500); font-size: 15px; }
+    .day-header svg { width: 40px; height: 40px; }
+    .day-header .fond { fill: #2A2260; }
+    .day-header .lumiere { fill: var(--brume); }
+    .day-col.today .day-nom { color: var(--or); font-weight: 600; }
+    .day-slots { flex: 1; padding: 0 8px; display: flex; flex-direction: column; gap: 8px; min-height: 280px; }
+    .seance-card { position: relative; background: var(--or); color: var(--nuit); border-radius: 4px; padding: 12px 12px 14px; }
+    .seance-time { font-size: 15px; font-weight: 600; }
+    .seance-film { margin-top: 2px; font-family: var(--font-display); font-weight: 600; font-size: 21px; line-height: 1.08; overflow-wrap: break-word; }
+    .seance-remove { position: absolute; top: 0; right: 0; width: 40px; height: 40px; border: 0; background: none; color: var(--nuit); font-size: 16px; display: flex; align-items: center; justify-content: center; }
+    .seance-remove:hover { color: #7A1F12; }
+    .add-btn { min-height: 44px; border: 1px solid transparent; border-radius: 4px; background: none; color: var(--gray-500); font-size: 20px; display: flex; align-items: center; justify-content: center; transition: border-color var(--transition), color var(--transition); }
+    .add-btn:hover { border-color: var(--gray-300); color: var(--or); }
+    .agenda-footer-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--gray-200); color: var(--gray-500); font-size: 15px; }
+    .total-badge { font-weight: 600; color: var(--black); }
 
-    .seance-card {
-      border-radius: var(--radius-sm);
-      padding: 6px 7px;
-      position: relative;
-      border-left: 2.5px solid transparent;
-      cursor: default;
-    }
-    .seance-card.c1 { border-left-color: #6b8cba; background: #eef2f9; }
-    .seance-card.c2 { border-left-color: #6aaa6a; background: #eef6ee; }
-    .seance-card.c3 { border-left-color: #b87a7a; background: #f9eeee; }
-    .seance-card.c4 { border-left-color: #9b7ab8; background: #f4eef9; }
-    .seance-card.c5 { border-left-color: #c4a24a; background: #faf5e8; }
-    .seance-film { font-size: 10px; font-weight: 500; color: var(--black); line-height: 1.3; }
-    .seance-time { font-size: 10px; color: var(--gray-500); margin-top: 1px; }
-    .seance-remove {
-      position: absolute;
-      top: 3px;
-      right: 3px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--gray-400);
-      font-size: 11px;
-      padding: 1px;
-      line-height: 1;
-      transition: color var(--transition);
-    }
-    .seance-remove:hover { color: var(--red); }
+    /* Ajout d'une séance */
+    .search-popup { max-width: 560px; }
+    .search-popup-bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 22px; }
+    .search-popup-bar i { font-size: 20px; color: var(--gray-400); }
+    .search-popup-bar input { flex: 1; min-width: 0; height: 48px; border: 0; outline: 0; background: transparent; font-size: 18px; color: var(--black); }
+    .search-popup-bar button { width: 44px; height: 44px; border: 0; background: none; }
+    .search-popup-context { display: flex; align-items: center; gap: 8px; padding: 12px 22px; background: var(--brume); font-size: 15px; color: var(--gray-500); }
+    .search-popup-context strong { color: var(--black); }
+    .search-hint { padding: 44px 22px; text-align: center; color: var(--gray-500); }
+    .search-hint i { font-size: 30px; display: block; margin-bottom: 10px; }
+    .result-film { padding: 20px 22px; border-top: 1px solid var(--gray-200); }
+    .result-film:first-child { border-top: 0; }
+    .result-film-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 14px; }
+    .result-film-name { font-family: var(--font-display); font-weight: 600; font-size: 26px; line-height: 1.1; }
+    .result-film-meta { font-size: 14px; color: var(--gray-500); margin-top: 2px; }
+    .heure-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 14px; }
+    .heure-form label { font-size: 14px; font-weight: 600; color: var(--gray-500); }
+    .heure-form input { display: block; min-height: 44px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--gray-300); border-radius: 4px; background: none; color: var(--black); font: inherit; font-size: 16px; }
+    .h-btn { min-height: 44px; padding: 0 14px; border: 1px solid var(--gray-300); border-radius: 4px; background: none; color: var(--black); font-size: 15px; font-weight: 600; }
+    .h-btn:hover, .h-btn.done { background: var(--or); border-color: var(--or); color: var(--nuit); }
+    .h-btn.done { cursor: default; }
 
-    .add-btn {
-      border: 0.5px dashed var(--gray-300);
-      border-radius: var(--radius-sm);
-      padding: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      color: var(--gray-300);
-      font-size: 18px;
-      transition: background var(--transition), color var(--transition);
-      background: none;
-    }
-    .add-btn:hover { background: var(--gray-50); color: var(--gray-500); border-color: var(--gray-400); }
-
-    .agenda-footer-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 0;
-      border-top: 0.5px solid var(--gray-200);
-      margin-top: 12px;
-    }
-    .agenda-footer-bar span { font-size: 12px; color: var(--gray-400); }
-    .total-badge {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--black);
-      background: var(--gray-100);
-      border: 0.5px solid var(--gray-200);
-      border-radius: var(--radius-full);
-      padding: 4px 12px;
-    }
-
-    /* ── POPUP RECHERCHE SÉANCE ── */
-    .search-popup {
-      background: var(--white);
-      border-radius: var(--radius-lg);
-      border: 0.5px solid var(--gray-200);
-      width: 100%;
-      max-width: 500px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      max-height: 480px;
-      box-shadow: var(--shadow-md);
-      margin: auto;
-    }
-    .search-popup-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 14px 16px;
-      border-bottom: 0.5px solid var(--gray-200);
-    }
-    .search-popup-bar i { font-size: 16px; color: var(--gray-400); flex-shrink: 0; }
-    .search-popup-bar input { flex: 1; border: none; outline: none; font-size: 14px; color: var(--black); background: transparent; }
-    .search-popup-bar input::placeholder { color: var(--gray-400); }
-    .search-popup-context {
-      padding: 8px 16px;
-      font-size: 12px;
-      color: var(--gray-500);
-      background: var(--gray-50);
-      border-bottom: 0.5px solid var(--gray-200);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .search-popup-results { flex: 1; overflow-y: auto; }
-    .search-hint {
-      padding: 36px 16px;
-      text-align: center;
-      color: var(--gray-400);
-      font-size: 13px;
-    }
-    .search-hint i { font-size: 28px; display: block; margin-bottom: 10px; color: var(--gray-300); }
-
-    .result-film { border-bottom: 0.5px solid var(--gray-200); }
-    .result-film:last-child { border-bottom: none; }
-    .result-film-head { padding: 12px 16px 6px; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-    .result-film-name { font-size: 13px; font-weight: 500; color: var(--black); }
-    .result-film-meta { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
-
-    .heure-form { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 0 16px 12px; }
-    .heure-form label { font-size: 11px; color: var(--gray-500); }
-    .heure-form input { display: block; margin-top: 4px; padding: 4px 8px; border: 0.5px solid var(--gray-200); border-radius: var(--radius-sm); font: inherit; font-size: 13px; color: var(--black); background: var(--white); }
-    .h-btn {
-      font-size: 12px;
-      border: 0.5px solid var(--gray-200);
-      border-radius: var(--radius-sm);
-      padding: 5px 11px;
-      cursor: pointer;
-      background: var(--white);
-      color: var(--black);
-      transition: background var(--transition), color var(--transition);
-    }
-    .h-btn:hover { background: var(--black); color: var(--white); border-color: var(--black); }
-    .h-btn.done { background: var(--black); color: var(--white); border-color: var(--black); cursor: default; }
-
-    @media (max-width: 768px) {
-      .agenda-grid { grid-template-columns: repeat(4, 1fr); }
-      .day-col:nth-child(n+5) { display: none; }
+    @media (max-width: 900px) {
+      .agenda-grid { grid-template-columns: 1fr; margin-top: 24px; }
+      .day-col { flex-direction: row; align-items: flex-start; gap: 14px; border-left: 0; padding: 7px 0; }
+      .day-header { flex-direction: row; flex: 0 0 98px; min-height: 44px; padding: 0; }
+      .day-header svg { width: 28px; height: 28px; order: -1; }
+      .day-slots { min-height: 0; padding: 0; min-width: 0; }
+      .day-slots .add-btn { justify-content: flex-end; padding: 0 12px; border-radius: 0; border-bottom-color: var(--gray-200); }
+      .seance-card { display: flex; gap: 12px; padding-right: 40px; }
+      .seance-time { line-height: 24px; }
     }
   </style>
+  <script src="js/gabarit.js?v=2"></script>
 </head>
-<body>
+<body class="nuit">
 
 <!-- ── HEADER ── -->
-<header class="site-header">
-  <div class="container">
-    <div class="header-inner">
-      <a href="index.html" class="logo">
-        <div class="logo-icon"><i class="ti ti-movie"></i></div>
-        <span class="logo-text">Ciné<span>Proche</span></span>
-      </a>
-      <div class="header-right">
-        <nav class="nav">
-          <a href="nouveautes.html"><i class="ti ti-sparkles"></i><span>Nouveautés</span></a>
-          <a href="catalogue.html"><i class="ti ti-layout-grid"></i><span>Catalogue</span></a>
-          <a href="agenda.html" class="active"><i class="ti ti-calendar"></i><span>Mon agenda</span></a>
-          <a href="#contact"><i class="ti ti-mail"></i><span>Contact</span></a>
-        </nav>
-        <button class="btn-menu-mobile" onclick="this.closest('.header-inner').querySelector('.nav').classList.toggle('open')">
-          <i class="ti ti-menu-2"></i>
-        </button>
-        <button class="btn-user" id="user-btn" title="Mon profil">
-          <i class="ti ti-user"></i>
-        </button>
-      </div>
-    </div>
-  </div>
-</header>
+<script>GABARIT.enTete('agenda.html', true);</script>
 
+<main>
 <!-- ══════════════ ÉCRAN LOGIN ══════════════ -->
 <div class="screen active" id="screen-login">
   <div class="login-wrap">
     <div class="login-box">
-      <div class="login-icon"><i class="ti ti-calendar"></i></div>
-      <div class="login-title">Votre agenda cinéma</div>
+      <svg viewBox="10 16 128 128" aria-hidden="true"><path class="croissant" d="M82.6 24.7A56 56 0 1 0 123.4 106.3A46 46 0 0 1 82.6 24.7Z"/><circle cx="106" cy="70" r="15" fill="#E3A545"/></svg>
+      <h1 class="titre-l">Votre agenda cinéma</h1>
       <p class="login-sub">Planifiez vos séances de la semaine. L'agenda est enregistré uniquement sur cet appareil.</p>
-      <div class="login-form">
-        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px;" onclick="login()">Ouvrir mon agenda</button>
-      </div>
+      <button class="btn btn-primary" onclick="login()">Ouvrir mon agenda</button>
     </div>
   </div>
 </div>
@@ -297,11 +103,11 @@
 <div class="screen" id="screen-agenda">
   <div class="container agenda-page">
     <div class="agenda-toolbar">
-      <div class="agenda-title">Mon programme de la semaine</div>
+      <h1 class="titre-xl agenda-title">Mon programme de la semaine</h1>
       <div class="week-nav">
-        <button onclick="changeWeek(-1)"><i class="ti ti-chevron-left"></i></button>
+        <button aria-label="Semaine précédente" onclick="changeWeek(-1)"><i class="ti ti-chevron-left"></i></button>
         <span class="week-label" id="week-label"></span>
-        <button onclick="changeWeek(1)"><i class="ti ti-chevron-right"></i></button>
+        <button aria-label="Semaine suivante" onclick="changeWeek(1)"><i class="ti ti-chevron-right"></i></button>
       </div>
     </div>
     <div class="agenda-grid" id="agenda-grid"></div>
@@ -312,17 +118,19 @@
   </div>
 </div>
 
+</main>
+
 <!-- ── POPUP RECHERCHE ── -->
 <div class="overlay" id="search-overlay" onclick="closeSearchOnBg(event)">
-  <div class="search-popup">
+  <div class="popup search-popup jour">
     <div class="search-popup-bar">
       <i class="ti ti-search"></i>
-      <input type="text" id="search-input" aria-label="Rechercher un film" placeholder="Rechercher un film…" />
-      <button style="background:none;border:none;cursor:pointer;color:var(--gray-400);font-size:16px;" onclick="closeSearch()"><i class="ti ti-x"></i></button>
+      <input type="text" id="search-input" aria-label="Rechercher un film" placeholder="Rechercher un film" />
+      <button aria-label="Fermer" onclick="closeSearch()"><i class="ti ti-x"></i></button>
     </div>
     <div class="search-popup-context">
       <i class="ti ti-calendar"></i>
-      Ajout pour : <strong id="context-day" style="color:var(--black);margin-left:4px;"></strong>
+      Ajout pour : <strong id="context-day"></strong>
     </div>
     <div class="search-popup-results" id="search-results">
       <div class="search-hint"><i class="ti ti-movie"></i>Tapez le nom d’un film pour l’ajouter à ce jour</div>
@@ -330,44 +138,13 @@
   </div>
 </div>
 
-<!-- OVERLAYS RÉSERVATION -->
-<div class="overlay" id="resa-overlay">
-  <div class="popup" style="max-width:420px;">
-    <div style="padding:20px 22px 16px;border-bottom:0.5px solid var(--gray-200);">
-      <div style="font-size:16px;font-weight:500;color:var(--black);margin-bottom:4px;" id="resa-film"></div>
-      <div style="font-size:13px;color:var(--gray-500);display:flex;align-items:center;gap:5px;"><i class="ti ti-building"></i><span id="resa-cinema"></span></div>
-    </div>
-    <div style="padding:16px 22px;border-bottom:0.5px solid var(--gray-200);">
-      <div style="display:flex;align-items:center;gap:12px;font-size:13px;margin-bottom:8px;"><i class="ti ti-clock" style="color:var(--gray-400);"></i><span style="color:var(--gray-500);min-width:70px;">Séance</span><span style="font-weight:500;" id="resa-heure"></span></div>
-      <div style="display:flex;align-items:center;gap:12px;font-size:13px;"><i class="ti ti-calendar" style="color:var(--gray-400);"></i><span style="color:var(--gray-500);min-width:70px;">Date</span><span style="font-weight:500;" id="resa-date"></span></div>
-    </div>
-    <div style="padding:14px 22px;display:flex;flex-direction:column;gap:8px;">
-      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="confirmReservation()"><i class="ti ti-external-link"></i> Réserver sur AlloCiné</button>
-      <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="closeResaOverlay()">Annuler</button>
-    </div>
-  </div>
-</div>
-<div class="overlay" id="retour-overlay">
-  <div class="popup" style="max-width:420px;">
-    <div style="padding:24px 22px 16px;text-align:center;border-bottom:0.5px solid var(--gray-200);">
-      <div style="width:48px;height:48px;background:var(--green-bg);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;"><i class="ti ti-check" style="font-size:22px;color:var(--green);"></i></div>
-      <div style="font-size:16px;font-weight:500;color:var(--black);margin-bottom:4px;">Réservation confirmée !</div>
-      <div style="font-size:13px;color:var(--gray-500);">Ajoutez cette séance à votre agenda.</div>
-    </div>
-    <div style="background:var(--black);padding:16px 22px;">
-      <div style="font-size:15px;font-weight:500;color:#fff;margin-bottom:2px;" id="retour-film"></div>
-      <div style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:10px;" id="retour-cinema"></div>
-      <div style="border-top:1px dashed rgba(255,255,255,0.2);margin-bottom:10px;"></div>
-      <div style="display:flex;gap:20px;"><div><div style="font-size:10px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.4px;">Séance</div><div style="font-size:13px;font-weight:500;color:#fff;" id="retour-heure"></div></div><div><div style="font-size:10px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.4px;">Date</div><div style="font-size:13px;font-weight:500;color:#fff;" id="retour-date"></div></div></div>
-    </div>
-    <div style="padding:14px 22px;display:flex;flex-direction:column;gap:8px;">
-      <button class="btn btn-primary" id="btn-add-agenda" style="width:100%;justify-content:center;" onclick="addToAgenda()"><i class="ti ti-calendar-plus"></i> Ajouter à mon agenda</button>
-      <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="closeRetourOverlay()">Fermer</button>
-    </div>
-  </div>
-</div>
+<script>GABARIT.reservation();</script>
+
+
+<script>GABARIT.pied('agenda.html');</script>
 
 <script src="js/securite.js?v=1"></script>
+<script src="js/lune.js?v=1"></script>
 <script src="js/config.js?v=9"></script>
 <script src="js/tmdb.js?v=8"></script>
 <script src="js/data.js?v=8"></script>
@@ -396,15 +173,17 @@
     document.getElementById('agenda-grid').innerHTML = DAYS_FR.map((d,i) => {
       const date = new Date(mon); date.setDate(mon.getDate()+i);
       const slots = agenda[i]||[]; total += slots.length;
-      const cards = slots.map((s,si) => `
-        <div class="seance-card ${escapeHTML(s.color)}">
-          <button class="seance-remove" onclick="removeSeance(${i},${si})"><i class="ti ti-x"></i></button>
-          <div class="seance-film">${escapeHTML(s.titre)}</div>
+      const cards = slots.map((s, si) => ({ s, si }))
+        .sort((a, b) => String(a.s.heure).localeCompare(String(b.s.heure)))
+        .map(({ s, si }) => `
+        <div class="seance-card">
           <div class="seance-time">${escapeHTML(s.heure)}</div>
+          <div class="seance-film">${escapeHTML(s.titre)}</div>
+          <button class="seance-remove" aria-label="Retirer ${escapeHTML(s.titre)}" onclick="removeSeance(${i},${si})"><i class="ti ti-x"></i></button>
         </div>`).join('');
       return `<div class="day-col ${isToday(date)?'today':''}">
-        <div class="day-header"><div class="day-name">${d}</div><div class="day-num">${date.getDate()}</div></div>
-        <div class="day-slots">${cards}<button class="add-btn" onclick="openSearch(${i},'${d} ${date.getDate()}')"><i class="ti ti-plus"></i></button></div>
+        <div class="day-header"><span class="day-nom">${d} ${date.getDate()}</span>${luneSVG(slots.length ? 1 : 0, 40)}</div>
+        <div class="day-slots">${cards}<button class="add-btn" aria-label="Ajouter une séance, ${d} ${date.getDate()}" onclick="openSearch(${i},'${d} ${date.getDate()}')"><i class="ti ti-plus"></i></button></div>
       </div>`;
     }).join('');
     document.getElementById('total-badge').textContent = `${total} séance${total!==1?'s':''} cette semaine`;
@@ -437,7 +216,7 @@
     isLoggedIn = true;
     document.getElementById('screen-login').classList.remove('active');
     document.getElementById('screen-agenda').classList.add('active');
-    document.getElementById('user-btn').style.background = 'var(--black)';
+    document.getElementById('user-btn').classList.add('active');
     // Charger agenda sauvegardé
     const saved = localStorage.getItem('cinepro_agenda');
     if (saved) { try { agenda = JSON.parse(saved); } catch(e) {} }

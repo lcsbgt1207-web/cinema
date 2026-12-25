@@ -4,7 +4,7 @@ const SEANCES_INDISPONIBLES = 'Séances indisponibles pour le moment.';
 const CINEMA_NON_COUVERT = 'Les horaires de ce cinéma ne sont pas disponibles ici.';
 
 // Mention demandée par API Cinéma, à placer sous chaque liste d'horaires.
-const CREDIT_SEANCES = `<p class="credit-seances" style="font-size:11px;color:#777;margin:10px 0 0;">Horaires : <a href="https://api-cinema.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">API Cinéma</a>. À vérifier auprès du cinéma avant de vous déplacer.</p>`;
+const CREDIT_SEANCES = `<p class="credit-seances">Horaires : <a href="https://api-cinema.com" target="_blank" rel="noopener">API Cinéma</a>. À vérifier auprès du cinéma avant de vous déplacer.</p>`;
 
 function allocineSearchUrl(query) {
   return `https://www.allocine.fr/recherche/?q=${encodeURIComponent(query || '')}`;
@@ -12,7 +12,7 @@ function allocineSearchUrl(query) {
 
 // Lien vers la recherche AlloCiné du cinéma (ou du film).
 function lienAllocineHTML(query, label) {
-  return `<a href="${escapeHTML(allocineSearchUrl(query))}" target="_blank" rel="noopener" style="color:var(--black);font-weight:500;">${escapeHTML(label)}</a>`;
+  return `<a href="${escapeHTML(allocineSearchUrl(query))}" target="_blank" rel="noopener" class="lien-allocine">${escapeHTML(label)}</a>`;
 }
 
 // Date locale AAAA-MM-JJ, décalée de quelques jours. toISOString() donnerait la veille après minuit en France.

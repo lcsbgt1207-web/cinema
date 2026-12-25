@@ -4,241 +4,105 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mon profil — CinéProche</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/style.css?v=6.0.0" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --font-main: 'DM Sans', sans-serif;
-      --font-display: 'DM Serif Display', serif;
-      --black: #1a1a1a;
-      --white: #ffffff;
-      --gray-50: #f8f8f7;
-      --gray-100: #f0efed;
-      --gray-200: #e4e3e0;
-      --gray-300: #c8c7c3;
-      --gray-400: #9e9d99;
-      --gray-500: #6e6d69;
-      --green: #2e7d32;
-      --green-bg: #eef6ee;
-      --red: #c0392b;
-      --red-bg: #fdecea;
-      --radius-sm: 6px;
-      --radius-md: 8px;
-      --radius-lg: 12px;
-      --radius-full: 999px;
-    }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { font-size: 16px; }
-    body {
-      font-family: var(--font-main);
-      font-size: 15px;
-      color: var(--black);
-      background: var(--gray-50);
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: inherit; text-decoration: none; }
-    button { font-family: var(--font-main); cursor: pointer; border: none; background: none; }
-
-    /* ── HEADER ── */
-    .site-header {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(255,255,255,0.95);
-      backdrop-filter: blur(8px);
-      border-bottom: 0.5px solid var(--gray-200);
-    }
-    .header-inner {
-      max-width: 1100px; margin: 0 auto; padding: 0 32px;
-      display: flex; align-items: center; justify-content: space-between; height: 60px;
-    }
-    .logo { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 500; letter-spacing: -0.3px; }
-    .logo-icon { width: 30px; height: 30px; background: var(--black); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; }
-    .logo span { color: var(--gray-400); font-weight: 400; }
-    .nav-links { display: flex; align-items: center; border: 0.5px solid var(--gray-200); border-radius: var(--radius-full); overflow: hidden; }
-    .nav-links a { font-size: 13px; color: var(--gray-500); padding: 7px 16px; border-right: 0.5px solid var(--gray-200); transition: background 0.15s, color 0.15s; }
-    .nav-links a:last-child { border-right: none; }
-    .nav-links a:hover { background: var(--gray-50); color: var(--black); }
-    .nav-links a.active { background: var(--black); color: white; }
-
-    /* ── PAGE LAYOUT ── */
-    .page-wrap { max-width: 1100px; margin: 40px auto; padding: 0 32px 80px; }
-
-    /* ── VUE NON CONNECTÉ ── */
-    #view-auth {
-      max-width: 440px; margin: 0 auto;
-      background: var(--white); border: 0.5px solid var(--gray-200);
-      border-radius: var(--radius-lg); overflow: hidden;
-    }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 0.5px solid var(--gray-200); }
-    .tab-btn { padding: 16px; font-size: 14px; font-weight: 500; color: var(--gray-400); background: var(--gray-50); cursor: pointer; transition: color 0.15s, background 0.15s; }
-    .tab-btn.active { color: var(--black); background: var(--white); border-bottom: 2px solid var(--black); }
-    .tab-btn:first-child { border-right: 0.5px solid var(--gray-200); }
-    .tab-panel { display: none; padding: 32px; }
+    /* Création ou ouverture d'un profil */
+    #view-auth { max-width: 520px; margin: 0 auto; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+    .tab-btn { min-height: 44px; border: 0; background: none; font-size: 16px; font-weight: 600; color: var(--gray-500); }
+    .tab-btn.active { color: var(--black); box-shadow: inset 0 -2px 0 var(--or); }
+    .tab-panel { display: none; padding-top: 32px; }
     .tab-panel.active { display: block; }
-    .form-title { font-family: var(--font-display); font-size: 22px; font-weight: 400; margin-bottom: 4px; }
-    .form-sub { font-size: 13px; color: var(--gray-400); margin-bottom: 28px; }
-    .field { margin-bottom: 16px; }
-    .field label { display: block; font-size: 12px; font-weight: 500; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
-    .input-wrap { position: relative; display: flex; align-items: center; }
-    .input-wrap i { position: absolute; left: 12px; color: var(--gray-300); font-size: 17px; pointer-events: none; }
-    .input-wrap input { width: 100%; padding: 11px 12px 11px 38px; border: 0.5px solid var(--gray-200); border-radius: var(--radius-md); font-size: 14px; color: var(--black); background: var(--white); outline: none; transition: border-color 0.15s; font-family: var(--font-main); }
-    .input-wrap input:focus { border-color: var(--black); }
-    .input-wrap input::placeholder { color: var(--gray-300); }
-    .btn-primary { width: 100%; padding: 13px; background: var(--black); color: white; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity 0.15s; margin-top: 8px; }
-    .btn-primary:hover { opacity: 0.85; }
-    .msg { display: none; padding: 10px 14px; border-radius: var(--radius-md); font-size: 13px; margin-bottom: 16px; align-items: center; gap: 8px; }
+    .form-sub { margin: 10px 0 28px; color: var(--gray-500); }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
+    .input-wrap { position: relative; }
+    .input-wrap i { position: absolute; left: 16px; top: 15px; font-size: 20px; color: var(--gray-400); pointer-events: none; }
+    .input-wrap input { width: 100%; height: 52px; padding: 0 16px 0 48px; border: 1px solid var(--gray-200); border-radius: 4px; background: var(--papier); color: var(--black); font-size: 16px; }
+    .input-wrap input:focus { outline: 2px solid var(--or); outline-offset: 0; border-color: var(--or); }
+    .msg { display: none; align-items: center; gap: 10px; margin-bottom: 16px; padding: 12px 16px; border-radius: 4px; font-size: 15px; }
     .msg.error { display: flex; background: var(--red-bg); color: var(--red); }
     .msg.success { display: flex; background: var(--green-bg); color: var(--green); }
 
-    /* ── VUE PROFIL (sidebar + contenu) ── */
+    /* Profil */
     #view-profil { display: none; }
-    .profil-wrap {
-      display: flex; gap: 0;
-      background: var(--white);
-      border: 0.5px solid var(--gray-200);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      min-height: 560px;
-    }
-
-    /* Sidebar */
-    .profil-sidebar { width: 220px; flex-shrink: 0; border-right: 0.5px solid var(--gray-200); display: flex; flex-direction: column; }
-    .sidebar-user { padding: 20px 16px; border-bottom: 0.5px solid var(--gray-200); }
-    .sidebar-avatar {
-      width: 44px; height: 44px; border-radius: 50%;
-      background: var(--black); color: white;
-      display: flex; align-items: center; justify-content: center;
-      font-family: var(--font-display); font-size: 20px;
-      margin-bottom: 10px;
-    }
-    .sidebar-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
-    .sidebar-email { font-size: 12px; color: var(--gray-400); }
-    .sidebar-nav { padding: 8px 0; flex: 1; }
-    .nav-item {
-      display: flex; align-items: center; gap: 10px;
-      padding: 10px 16px; font-size: 13px; color: var(--gray-500);
-      cursor: pointer; border-left: 2px solid transparent;
-      transition: background 0.15s, color 0.15s;
-    }
-    .nav-item i { font-size: 16px; }
-    .nav-item:hover { background: var(--gray-50); color: var(--black); }
-    .nav-item.active { background: var(--gray-50); color: var(--black); font-weight: 500; border-left-color: var(--black); }
-    .nav-sep { height: 0.5px; background: var(--gray-200); margin: 6px 16px; }
-    .nav-item.danger { color: var(--red); }
-    .nav-item.danger:hover { background: var(--red-bg); }
-
-    /* Contenu */
-    .profil-content { flex: 1; padding: 28px; min-width: 0; }
+    .profil-wrap { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px 60px; }
+    .sidebar-avatar { width: 72px; height: 72px; border-radius: 50%; background: var(--indigo); color: var(--or); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 600; font-size: 38px; }
+    .sidebar-name { margin-top: 16px; font-family: var(--font-display); font-weight: 500; font-size: 40px; line-height: 1; overflow-wrap: anywhere; }
+    .sidebar-email { margin-top: 6px; font-size: 15px; color: var(--gray-500); overflow-wrap: anywhere; }
+    .sidebar-nav { margin-top: 28px; }
+    .nav-item { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 12px; border: 0; border-top: 1px solid var(--gray-200); background: none; color: var(--gray-500); font-size: 16px; font-weight: 500; text-align: left; white-space: nowrap; }
+    .nav-item i { font-size: 20px; }
+    .nav-item:hover { color: var(--black); }
+    .nav-item.active { color: var(--black); font-weight: 600; }
+    .nav-item.active i { color: var(--accent); }
     .section { display: none; }
     .section.active { display: block; }
-    .section-title { font-family: var(--font-display); font-size: 20px; font-weight: 400; margin-bottom: 20px; }
+    .section-title { margin-bottom: 28px; }
 
-    /* Stats (Historique) */
-    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 24px; }
-    .stat-card { background: var(--gray-50); border: 0.5px solid var(--gray-200); border-radius: var(--radius-md); padding: 14px 16px; }
-    .stat-num { font-family: var(--font-display); font-size: 26px; font-weight: 400; color: var(--black); line-height: 1; margin-bottom: 4px; }
-    .stat-label { font-size: 12px; color: var(--gray-400); }
+    .stats-row { display: flex; flex-wrap: wrap; gap: 20px 60px; margin-bottom: 36px; }
+    .stat-num { font-family: var(--font-display); font-weight: 500; font-size: 64px; line-height: 1; }
+    .stat-label { font-size: 15px; color: var(--gray-500); }
 
-    /* Billets */
-    .billets-list { display: flex; flex-direction: column; gap: 10px; }
-    .billet {
-      display: flex; align-items: stretch;
-      border: 0.5px solid var(--gray-200); border-radius: var(--radius-md); overflow: hidden;
-    }
-    .billet-stripe { width: 4px; background: var(--black); flex-shrink: 0; }
-    .billet-body { padding: 14px 16px; flex: 1; display: flex; align-items: center; justify-content: space-between; }
-    .billet-film { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
-    .billet-meta { font-size: 12px; color: var(--gray-400); display: flex; align-items: center; gap: 10px; }
-    .billet-meta i { font-size: 13px; }
-    .billet-date { font-size: 12px; color: var(--gray-400); text-align: right; line-height: 1.5; }
+    .billets-list { display: flex; flex-direction: column; gap: 14px; }
+    .billet { display: grid; grid-template-columns: minmax(0, 1fr) 170px; background: var(--papier); border-radius: 4px; }
+    .billet-body { padding: 20px 24px; min-width: 0; }
+    .billet-film { font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 1.08; overflow-wrap: break-word; }
+    .billet-meta { margin-top: 4px; font-size: 15px; color: var(--gray-500); }
+    .billet-date { display: flex; flex-direction: column; justify-content: center; padding: 16px 20px; border-left: 2px dashed var(--gray-200); font-size: 15px; color: var(--gray-500); }
+    .billet-date strong { font-size: 18px; color: var(--black); }
 
-    /* Grille films favoris */
-    .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
-    .fav-card {
-      border: 0.5px solid var(--gray-200); border-radius: var(--radius-md);
-      overflow: hidden; cursor: pointer; transition: border-color 0.15s;
-      aspect-ratio: 2/3; background: var(--gray-100);
-      display: flex; flex-direction: column; justify-content: flex-end;
-    }
-    .fav-card:hover { border-color: var(--black); }
-    .fav-card-info { padding: 8px; background: rgba(0,0,0,0.6); color: white; }
-    .fav-card-title { font-size: 11px; font-weight: 500; line-height: 1.3; }
-    .fav-card-year { font-size: 10px; opacity: 0.7; }
-    .fav-add {
-      border: 0.5px dashed var(--gray-300); background: transparent;
-      display: flex; align-items: center; justify-content: center;
-      flex-direction: column; gap: 6px; color: var(--gray-400); font-size: 12px;
-    }
-    .fav-add i { font-size: 22px; }
-    .fav-add:hover { border-color: var(--black); color: var(--black); }
+    .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px; }
+    .fav-card { aspect-ratio: 2 / 3; border-radius: 3px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+    .fav-card-title { font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 1.05; overflow-wrap: break-word; }
+    .fav-card-year { font-size: 14px; color: var(--gray-500); }
+    .fav-add { border: 1px dashed var(--gray-300); background: none; color: var(--gray-500); align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 500; }
+    .fav-add i { font-size: 26px; }
+    .fav-add:hover { border-color: var(--accent); color: var(--black); }
 
-    /* Agenda semaine */
-    .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 20px; }
-    .day-box {
-      border: 0.5px solid var(--gray-200); border-radius: var(--radius-md);
-      padding: 10px 8px; text-align: center; cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .day-box:hover { border-color: var(--black); }
-    .day-box.today { border-color: var(--black); background: var(--black); color: white; }
-    .day-box.today .day-label { color: white; }
-    .day-box.today .day-num { color: white; }
-    .day-box.has-event::after { content: ''; display: block; width: 4px; height: 4px; background: var(--black); border-radius: 50%; margin: 4px auto 0; }
-    .day-box.today.has-event::after { background: white; }
-    .day-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray-400); margin-bottom: 4px; }
-    .day-num { font-size: 16px; font-weight: 500; }
-    .seances-day { display: flex; flex-direction: column; gap: 8px; }
-    .seance-item {
-      display: flex; align-items: center; gap: 12px;
-      padding: 12px 14px; border: 0.5px solid var(--gray-200);
-      border-radius: var(--radius-md); font-size: 13px;
-    }
-    .seance-heure { font-weight: 500; font-size: 14px; min-width: 40px; }
-    .seance-film { flex: 1; }
-    .seance-cinema { font-size: 12px; color: var(--gray-400); }
-    .btn-remove { color: var(--gray-300); cursor: pointer; font-size: 16px; padding: 2px; }
+    .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; border-radius: 4px; padding: 20px 12px; margin-bottom: 20px; }
+    .day-box { min-height: 88px; border: 0; background: none; color: var(--gray-500); border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 14px; }
+    .day-box .fond { fill: #2A2260; }
+    .day-box .lumiere { fill: var(--brume); }
+    .day-box.today { color: var(--or); font-weight: 600; }
+    .day-box.choisi, .day-box:hover { background: var(--indigo); }
+    .seance-item { display: flex; align-items: center; gap: 18px; padding: 16px 0; border-top: 1px solid var(--gray-200); }
+    .seance-heure { font-weight: 600; min-width: 56px; }
+    .seance-film { flex: 1; min-width: 0; }
+    .seance-titre { font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 1.1; }
+    .seance-cinema { font-size: 15px; color: var(--gray-500); }
+    .btn-remove { width: 44px; height: 44px; border: 0; background: none; color: var(--gray-400); font-size: 18px; }
     .btn-remove:hover { color: var(--red); }
 
-    /* État vide */
-    .empty { text-align: center; padding: 48px 20px; color: var(--gray-400); }
-    .empty i { font-size: 32px; display: block; margin-bottom: 10px; color: var(--gray-300); }
-    .empty p { font-size: 13px; }
-    .empty a { color: var(--black); font-weight: 500; display: inline-block; margin-top: 8px; font-size: 13px; }
+    .empty { padding: 40px 0; color: var(--gray-500); }
+    .empty i { display: none; }
+    .empty a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--black); text-decoration: underline; text-underline-offset: 4px; }
 
-    /* Responsive */
-    @media (max-width: 768px) {
-      .page-wrap { padding: 0 16px 60px; margin: 20px auto; }
-      .profil-wrap { flex-direction: column; }
-      .profil-sidebar { width: 100%; border-right: none; border-bottom: 0.5px solid var(--gray-200); }
-      .sidebar-nav { display: flex; flex-direction: row; overflow-x: auto; padding: 4px 8px; }
-      .nav-item { border-left: none; border-bottom: 2px solid transparent; padding: 8px 14px; white-space: nowrap; }
-      .nav-item.active { border-left-color: transparent; border-bottom-color: var(--black); }
-      .nav-sep { display: none; }
-      .stats-row { grid-template-columns: repeat(3, 1fr); }
-      .week-grid { grid-template-columns: repeat(4, 1fr); }
-      .header-inner { padding: 0 16px; }
+    @media (max-width: 860px) {
+      .profil-wrap { grid-template-columns: minmax(0, 1fr); }
+      .sidebar-nav { margin-top: 20px; display: flex; gap: 24px; overflow-x: auto; }
+      .nav-item { width: auto; border-top: 0; }
+      .nav-item i { display: none; }
+      .nav-item.active { box-shadow: inset 0 -2px 0 var(--or); }
+    }
+    @media (max-width: 560px) {
+      .billet { grid-template-columns: minmax(0, 1fr); }
+      .billet-date { border-left: 0; border-top: 2px dashed var(--gray-200); padding: 12px 24px 16px; }
+      .week-grid { gap: 0; padding: 12px 4px; }
+      .stats-row { gap: 16px 36px; }
+      .stat-num { font-size: 48px; }
     }
   </style>
+  <script src="js/gabarit.js?v=2"></script>
 </head>
 <body>
 
 <!-- HEADER -->
-<header class="site-header">
-  <div class="header-inner">
-    <a href="index.html" class="logo">
-      <div class="logo-icon"><i class="ti ti-movie"></i></div>
-      Ciné<span>Proche</span>
-    </a>
-    <nav class="nav-links">
-      <a href="index.html">Accueil</a>
-      <a href="nouveautes.html">Nouveautés</a>
-      <a href="resultats.html">Cinémas</a>
-      <a href="profil.html" class="active">Profil</a>
-    </nav>
-  </div>
-</header>
+<script>GABARIT.enTete('profil.html');</script>
 
-<div class="page-wrap">
+<main class="container page-content">
 
   <!-- ══ VUE NON CONNECTÉ ══ -->
   <div id="view-auth">
@@ -249,39 +113,39 @@
 
     <!-- Connexion -->
     <div class="tab-panel active" id="panel-connexion">
-      <p class="form-title">Bon retour 👋</p>
+      <h1 class="titre-l">Bon retour</h1>
       <p class="form-sub">Retrouvez votre historique et vos favoris</p>
       <div class="msg" id="msg-login"></div>
       <div class="field">
-        <label>Adresse e-mail</label>
+        <label for="login-email">Adresse e-mail</label>
         <div class="input-wrap">
           <i class="ti ti-mail"></i>
           <input type="email" id="login-email" placeholder="vous@exemple.fr" />
         </div>
       </div>
-      <button class="btn-primary" onclick="seConnecter()">Ouvrir mon profil</button>
+      <button class="btn btn-primary btn-large" onclick="seConnecter()">Ouvrir mon profil</button>
     </div>
 
     <!-- Inscription -->
     <div class="tab-panel" id="panel-inscription">
-      <p class="form-title">Créer un profil</p>
+      <h1 class="titre-l">Créer un profil</h1>
       <p class="form-sub">Enregistré uniquement sur cet appareil, sans mot de passe</p>
       <div class="msg" id="msg-reg"></div>
       <div class="field">
-        <label>Prénom</label>
+        <label for="reg-prenom">Prénom</label>
         <div class="input-wrap">
           <i class="ti ti-user"></i>
           <input type="text" id="reg-prenom" placeholder="Votre prénom" />
         </div>
       </div>
       <div class="field">
-        <label>Adresse e-mail</label>
+        <label for="reg-email">Adresse e-mail</label>
         <div class="input-wrap">
           <i class="ti ti-mail"></i>
           <input type="email" id="reg-email" placeholder="vous@exemple.fr" />
         </div>
       </div>
-      <button class="btn-primary" onclick="sInscrire()">Créer mon profil</button>
+      <button class="btn btn-primary btn-large" onclick="sInscrire()">Créer mon profil</button>
     </div>
   </div>
 
@@ -297,19 +161,18 @@
           <div class="sidebar-email" id="sidebar-email">—</div>
         </div>
         <div class="sidebar-nav">
-          <div class="nav-item active" onclick="showSection('historique', this)">
+          <button type="button" class="nav-item active" onclick="showSection('historique', this)">
             <i class="ti ti-ticket"></i> Historique
-          </div>
-          <div class="nav-item" onclick="showSection('favoris', this)">
+          </button>
+          <button type="button" class="nav-item" onclick="showSection('favoris', this)">
             <i class="ti ti-heart"></i> Favoris
-          </div>
-          <div class="nav-item" onclick="showSection('agenda', this)">
+          </button>
+          <button type="button" class="nav-item" onclick="showSection('agenda', this)">
             <i class="ti ti-calendar"></i> Mon agenda
-          </div>
-          <div class="nav-sep"></div>
-          <div class="nav-item danger" onclick="seDeconnecter()">
+          </button>
+          <button type="button" class="nav-item danger" onclick="seDeconnecter()">
             <i class="ti ti-logout"></i> Déconnexion
-          </div>
+          </button>
         </div>
       </div>
 
@@ -318,7 +181,7 @@
 
         <!-- HISTORIQUE -->
         <div class="section active" id="section-historique">
-          <p class="section-title">Historique</p>
+          <h2 class="titre-l section-title">Historique</h2>
           <div class="stats-row">
             <div class="stat-card"><div class="stat-num" id="stat-films">0</div><div class="stat-label">Films vus</div></div>
             <div class="stat-card"><div class="stat-num" id="stat-cinemas">0</div><div class="stat-label">Cinémas visités</div></div>
@@ -335,19 +198,19 @@
 
         <!-- FAVORIS -->
         <div class="section" id="section-favoris">
-          <p class="section-title">Films favoris</p>
+          <h2 class="titre-l section-title">Films favoris</h2>
           <div class="fav-grid" id="fav-grid">
-            <div class="fav-card fav-add" onclick="window.location.href='nouveautes.html'">
+            <a class="fav-card fav-add" href="nouveautes.html">
               <i class="ti ti-plus"></i>
               Ajouter un film
-            </div>
+            </a>
           </div>
         </div>
 
         <!-- AGENDA -->
         <div class="section" id="section-agenda">
-          <p class="section-title">Mon agenda</p>
-          <div class="week-grid" id="week-grid"></div>
+          <h2 class="titre-l section-title">Mon agenda</h2>
+          <div class="week-grid nuit" id="week-grid"></div>
           <div class="seances-day" id="seances-selected">
             <div class="empty">
               <i class="ti ti-calendar"></i>
@@ -361,9 +224,12 @@
     </div><!-- fin profil-wrap -->
   </div><!-- fin view-profil -->
 
-</div><!-- fin page-wrap -->
+</main>
+
+<script>GABARIT.pied('profil.html');</script>
 
 <script src="js/securite.js?v=1"></script>
+<script src="js/lune.js?v=1"></script>
 <script>
   const KEY_SESSION = 'cinepro_user';
   const KEY_COMPTES = 'cinepro_comptes';
@@ -458,17 +324,11 @@
     }
     liste.innerHTML = billets.slice().reverse().map(b => `
       <div class="billet">
-        <div class="billet-stripe"></div>
         <div class="billet-body">
-          <div>
-            <div class="billet-film">${escapeHTML(b.film)}</div>
-            <div class="billet-meta">
-              <span><i class="ti ti-building-cinema"></i> ${escapeHTML(b.cinema)}</span>
-              <span><i class="ti ti-clock"></i> ${escapeHTML(b.heure)}</span>
-            </div>
-          </div>
-          <div class="billet-date">${escapeHTML(b.date)}<br><span style="font-size:10px;color:var(--gray-300);">Souvenir</span></div>
+          <div class="billet-film">${escapeHTML(b.film)}</div>
+          <div class="billet-meta">${escapeHTML(b.cinema)}</div>
         </div>
+        <div class="billet-date"><strong>${escapeHTML(b.heure)}</strong>${escapeHTML(b.date)}</div>
       </div>`).join('');
   }
 
@@ -476,13 +336,11 @@
   function afficherFavoris(favoris) {
     const grid = document.getElementById('fav-grid');
     const cartes = favoris.map((f,i) => `
-      <div class="fav-card" style="background:var(--gray-100);">
-        <div class="fav-card-info">
-          <div class="fav-card-title">${escapeHTML(f.titre)}</div>
-          <div class="fav-card-year">${escapeHTML(f.annee||'')}</div>
-        </div>
+      <div class="fav-card nuit">
+        <div class="fav-card-title">${escapeHTML(f.titre)}</div>
+        <div class="fav-card-year">${escapeHTML(f.annee||'')}</div>
       </div>`).join('');
-    grid.innerHTML = cartes + `<div class="fav-card fav-add" onclick="window.location.href='nouveautes.html'"><i class="ti ti-plus"></i>Ajouter</div>`;
+    grid.innerHTML = cartes + `<a class="fav-card fav-add" href="nouveautes.html"><i class="ti ti-plus"></i>Ajouter</a>`;
   }
 
   // ── Agenda semaine ──
@@ -499,9 +357,10 @@
       const isToday = d.toDateString() === today.toDateString();
       const dateStr = d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
       const hasEvent = seances.some(s => s.date === dateStr);
-      const box = document.createElement('div');
+      const box = document.createElement('button');
+      box.type = 'button';
       box.className = 'day-box' + (isToday?' today':'') + (hasEvent?' has-event':'');
-      box.innerHTML = `<div class="day-label">${jours[d.getDay()]}</div><div class="day-num">${d.getDate()}</div>`;
+      box.innerHTML = `<span>${jours[d.getDay()]} ${d.getDate()}</span>${luneSVG(hasEvent ? 1 : 0, 26)}`;
       box.onclick = () => afficherSeancesJour(dateStr, seances, box);
       grid.appendChild(box);
       if (isToday) afficherSeancesJour(dateStr, seances, box);
@@ -509,8 +368,8 @@
   }
 
   function afficherSeancesJour(dateStr, seances, boxEl) {
-    document.querySelectorAll('.day-box').forEach(b => b.style.outline = 'none');
-    if (boxEl) boxEl.style.outline = '2px solid var(--black)';
+    document.querySelectorAll('.day-box').forEach(b => b.classList.remove('choisi'));
+    if (boxEl) boxEl.classList.add('choisi');
     const du_jour = seances.filter(s => s.date === dateStr);
     const conteneur = document.getElementById('seances-selected');
     if (!du_jour.length) {
@@ -521,7 +380,7 @@
       <div class="seance-item">
         <div class="seance-heure">${escapeHTML(s.heure)}</div>
         <div class="seance-film">
-          <div style="font-weight:500;font-size:14px;">${escapeHTML(s.film)}</div>
+          <div class="seance-titre">${escapeHTML(s.film)}</div>
           <div class="seance-cinema">${escapeHTML(s.cinema)}</div>
         </div>
         <button class="btn-remove" onclick="retirerSeance(${i})" title="Retirer"><i class="ti ti-x"></i></button>

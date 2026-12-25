@@ -4,141 +4,149 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CinéProche — Trouvez un cinéma près de chez vous</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/style.css?v=6.0.0" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
   <style>
-    .hero {
-      /* Réglage accueil : contenu plus compact pour voir les statistiques dès l'arrivée */
-      min-height: clamp(520px, calc(100vh - 250px), 620px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 42px 32px 30px;
-      gap: 24px;
-      text-align: center;
+    .hero { overflow: hidden; }
+    .hero-inner { position: relative; display: flex; align-items: center; padding-top: 32px; padding-bottom: 72px; }
+    .hero-texte { flex: 1 1 600px; min-width: 0; position: relative; z-index: 1; }
+    .hero h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(52px, 7.4vw, 104px); line-height: 0.94; letter-spacing: -0.02em; max-width: 7.6em; text-wrap: balance; }
+    .hero h1 em { font-style: italic; color: var(--or); }
+    .hero-sub { margin-top: 28px; max-width: 30em; font-size: 18px; color: var(--gray-500); }
+    .hero-lune { flex: 0 1 540px; width: 540px; min-width: 0; height: auto; margin-left: -80px; }
+    .search-block { margin-top: 36px; max-width: 700px; }
+    .search-bar-wrap { position: relative; margin-top: 12px; }
+    .search-block .search-bar { background: var(--brume); border-color: var(--brume); }
+    .hidden { visibility: hidden; }
+    .btn-locate { margin-top: 8px; }
+
+    .search-suggestions { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 6px); background: var(--papier); color: var(--nuit); border-radius: 4px; overflow: hidden; box-shadow: var(--shadow-md); }
+    .suggest-item { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 16px; cursor: pointer; }
+    .suggest-item:hover, .suggest-item.active { background: var(--brume); }
+    .suggest-icon, .suggest-poster-ph { width: 34px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #5A4E86; flex: none; }
+    .suggest-poster { width: 34px; height: 50px; object-fit: cover; border-radius: 3px; flex: none; }
+    .suggest-main { font-weight: 600; font-size: 15px; }
+    .suggest-sub { font-size: 14px; color: #5A4E86; }
+
+    .entete-section { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; }
+    .affiche { padding-top: 80px; }
+    .affiche-grille { margin-top: 36px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+    .film-une { display: flex; min-height: 100%; border-radius: 4px; overflow: hidden; background: var(--indigo); }
+    .film-une > img { width: 54%; flex: none; aspect-ratio: 2 / 3; object-fit: cover; }
+    .film-une-texte { flex: 1; min-width: 0; padding: 28px 24px; display: flex; flex-direction: column; gap: 12px; }
+    .film-une-titre { font-family: var(--font-display); font-weight: 500; font-size: clamp(28px, 2.7vw, 38px); line-height: 1.05; overflow-wrap: break-word; }
+    .film-une-resume { font-size: 15px; color: var(--gray-500); display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+    .film-une .note-lune { margin-top: auto; }
+    .film-une .genre { font-size: 15px; color: var(--gray-500); }
+    .films-suite { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .film-petit { display: flex; gap: 16px; min-width: 0; align-items: flex-start; }
+    .film-petit img { width: 96px; flex: none; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 3px; background: var(--gray-100); }
+    .film-petit > span { min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-top: 2px; }
+    .film-petit .titre { font-family: var(--font-display); font-weight: 600; font-size: 23px; line-height: 1.08; overflow-wrap: break-word; }
+    .film-petit:hover .titre, .film-une:hover .film-une-titre { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    .film-petit .genre, .film-petit .note-lune { font-size: 14px; }
+    .film-petit .genre { color: var(--gray-500); }
+
+    .semaine { margin-top: 88px; border-radius: 4px; padding: 44px clamp(20px, 4vw, 56px); }
+    .semaine-jours { margin-top: 32px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .semaine-jour { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; font-size: 14px; }
+    .semaine-jour .jour-nom { color: var(--gray-500); }
+    .semaine-jour.aujourdhui .jour-nom { color: var(--or); font-weight: 600; }
+    .semaine-jour svg { width: 46px; height: 46px; }
+    .semaine-jour .fond { fill: #2A2260; }
+    .semaine-jour .lumiere { fill: var(--brume); }
+    .semaine-jour .seances { line-height: 1.35; overflow-wrap: break-word; max-width: 100%; }
+
+    @media (max-width: 1080px) {
+      .hero-lune { position: absolute; right: -90px; top: 0; width: 440px; margin: 0; opacity: 0.55; }
+      .affiche-grille { grid-template-columns: 1fr; }
     }
-    .hero-eyebrow { font-size: 12px; font-weight: 500; color: var(--gray-400); letter-spacing: 1px; text-transform: uppercase; }
-    .hero h1 { font-family: var(--font-display); font-size: clamp(32px, 5vw, 48px); font-weight: 400; color: var(--black); letter-spacing: -1px; line-height: 1.15; max-width: 600px; }
-    .hero h1 em { font-style: italic; color: var(--gray-400); }
-    .hero-sub { font-size: 15px; color: var(--gray-500); max-width: 440px; line-height: 1.6; }
-
-    .search-block { display: flex; flex-direction: column; align-items: center; gap: 13px; width: 100%; max-width: 560px; }
-
-    .search-toggle { display: flex; background: var(--gray-100); border: 0.5px solid var(--gray-200); border-radius: var(--radius-full); padding: 3px; gap: 2px; }
-    .toggle-btn { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 8px 20px; border-radius: var(--radius-full); cursor: pointer; border: none; background: none; color: var(--gray-500); transition: background var(--transition), color var(--transition); }
-    .toggle-btn i { font-size: 14px; }
-    .toggle-btn.active { background: var(--black); color: var(--white); }
-
-    .search-bar { width: 100%; display: flex; align-items: center; border: 1.5px solid var(--gray-300); border-radius: var(--radius-full); overflow: hidden; background: var(--white); transition: border-color 0.2s, box-shadow 0.2s; }
-    .search-bar:focus-within { border-color: var(--black); box-shadow: 0 0 0 3px rgba(26,26,26,0.06); }
-    .search-bar-icon { padding: 0 14px 0 20px; font-size: 17px; color: var(--gray-400); display: flex; align-items: center; flex-shrink: 0; }
-    .search-bar input { flex: 1; border: none; outline: none; font-size: 15px; padding: 14px 4px; background: transparent; color: var(--black); }
-    .search-bar input::placeholder { color: var(--gray-400); }
-    .search-bar-btn { margin: 5px; background: var(--black); color: var(--white); border: none; border-radius: var(--radius-full); padding: 10px 22px; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: opacity var(--transition); white-space: nowrap; flex-shrink: 0; }
-    .search-bar-btn:hover { opacity: 0.82; }
-    .search-bar-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    /* Autocomplete suggestions */
-    .search-bar-wrap { position: relative; width: 100%; }
-    .search-suggestions { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: #fff; border: 1px solid var(--gray-200); border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.10); z-index: 200; overflow: hidden; }
-    .suggest-item { display: flex; align-items: center; gap: 12px; padding: 10px 18px; cursor: pointer; transition: background 0.12s; }
-    .suggest-item:hover, .suggest-item.active { background: var(--gray-50, #f8f8f8); }
-    .suggest-item:not(:last-child) { border-bottom: 0.5px solid var(--gray-100, #f0f0f0); }
-    .suggest-poster { width: 30px; height: 44px; border-radius: 4px; object-fit: cover; background: var(--gray-100); flex-shrink: 0; }
-    .suggest-poster-ph { width: 30px; height: 44px; border-radius: 4px; background: var(--gray-100); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--gray-300); font-size: 14px; }
-    .suggest-icon { width: 30px; display: flex; justify-content: center; color: var(--gray-400); font-size: 15px; flex-shrink: 0; }
-    .suggest-main { font-size: 14px; font-weight: 500; color: var(--black); }
-    .suggest-sub { font-size: 12px; color: var(--gray-400); margin-top: 1px; }
-
-    .btn-locate { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--gray-500); background: none; border: 0.5px solid var(--gray-200); border-radius: var(--radius-full); padding: 8px 16px; cursor: pointer; transition: background var(--transition), color var(--transition); }
-    .btn-locate:hover { background: var(--gray-50); color: var(--black); }
-    .btn-locate.hidden { display: none; }
-    .btn-locate:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .hero > * { opacity: 0; animation: fadeUp 0.5s ease forwards; }
-    .hero > *:nth-child(1) { animation-delay: 0.05s; }
-    .hero > *:nth-child(2) { animation-delay: 0.12s; }
-    .hero > *:nth-child(3) { animation-delay: 0.19s; }
-    .hero > *:nth-child(4) { animation-delay: 0.26s; }
-    .hero > *:nth-child(5) { animation-delay: 0.33s; }
-
-    /* Div cachée pour Google Maps */
-    #map-hidden { width: 1px; height: 1px; position: absolute; top: -9999px; }
+    @media (max-width: 768px) {
+      .hero-inner { display: block; padding-top: 200px; padding-bottom: 48px; }
+      .hero-lune { opacity: 1; width: 250px; right: -34px; top: -4px; }
+      .hero h1 { font-size: clamp(44px, 13vw, 64px); }
+      .hero-sub { margin-top: 18px; font-size: 16px; }
+      .search-block { margin-top: 24px; }
+      .search-block .libelle { display: none; }
+      .search-block .search-bar .btn { width: 48px; padding: 0; }
+      .affiche, .semaine { padding-top: 48px; }
+      .semaine { margin-top: 56px; padding-bottom: 40px; }
+      .film-une-texte { padding: 20px 16px; }
+      .film-une > img { width: 46%; }
+      .film-une-resume { -webkit-line-clamp: 5; }
+      .films-suite { gap: 20px; }
+      .semaine-jours { grid-template-columns: 1fr; gap: 0; }
+      .semaine-jour { flex-direction: row; gap: 16px; min-height: 52px; text-align: left; border-top: 1px solid var(--gray-200); }
+      .semaine-jour svg { width: 26px; height: 26px; }
+      .semaine-jour .jour-nom { width: 56px; }
+    }
+    @media (max-width: 520px) {
+      .films-suite { grid-template-columns: 1fr; }
+    }
   </style>
+  <script src="js/gabarit.js?v=2"></script>
 </head>
 <body>
 
 <div id="map-hidden"></div>
 
-<header class="site-header">
-  <div class="container">
-    <div class="header-inner">
-      <a href="index.html" class="logo">
-        <div class="logo-icon"><i class="ti ti-movie"></i></div>
-        <span class="logo-text">Ciné<span>Proche</span></span>
-      </a>
-      <div class="header-right">
-        <nav class="nav">
-          <a href="nouveautes.html"><i class="ti ti-sparkles"></i><span>Nouveautés</span></a>
-          <a href="catalogue.html"><i class="ti ti-layout-grid"></i><span>Catalogue</span></a>
-          <a href="agenda.html"><i class="ti ti-calendar"></i><span>Mon agenda</span></a>
-          <a href="#contact"><i class="ti ti-mail"></i><span>Contact</span></a>
-        </nav>
-        <button class="btn-menu-mobile" onclick="this.closest('.header-inner').querySelector('.nav').classList.toggle('open')">
-          <i class="ti ti-menu-2"></i>
-        </button>
-        <button class="btn-user" title="Mon profil" onclick="window.location.href='agenda.html'">
-          <i class="ti ti-user"></i>
-        </button>
-      </div>
-    </div>
-  </div>
-</header>
+<script>GABARIT.enTete('index.html', true);</script>
 
 <main>
-  <section class="hero">
-    <div class="hero-eyebrow">Cinémas et films · Partout en France</div>
-    <h1>Trouvez un cinéma<br><em>près de chez vous</em></h1>
-    <p class="hero-sub">Recherchez par lieu ou par film, consultez les fiches des films et les séances quand elles sont disponibles.</p>
+  <section class="hero nuit">
+    <div class="container hero-inner">
+      <div class="hero-texte">
+        <h1>Trouvez un cinéma <em>près</em> de chez vous</h1>
+        <p class="hero-sub">Cherchez par lieu ou par film. Consultez les fiches, et les séances quand elles sont disponibles.</p>
 
-    <div class="search-block">
-      <div class="search-toggle">
-        <button class="toggle-btn active" id="btn-lieu" onclick="setMode('lieu')">
-          <i class="ti ti-map-pin"></i> Cinéma / Lieu
-        </button>
-        <button class="toggle-btn" id="btn-film" onclick="setMode('film')">
-          <i class="ti ti-movie"></i> Film
-        </button>
+        <div class="search-block">
+          <fieldset class="bascule" aria-label="Type de recherche">
+            <button type="button" class="active" id="btn-lieu" aria-pressed="true" onclick="setMode('lieu')">Un lieu</button>
+            <button type="button" id="btn-film" aria-pressed="false" onclick="setMode('film')">Un film</button>
+          </fieldset>
+          <div class="search-bar-wrap">
+            <div class="search-bar">
+              <span class="search-bar-icon"><i class="ti ti-map-pin" id="search-icon"></i></span>
+              <input type="text" id="search-input" aria-label="Votre recherche" placeholder="Ville, adresse ou code postal" onkeydown="handleKey(event)" oninput="onInput()" autocomplete="off" />
+              <button class="btn btn-primary" id="search-btn" aria-label="Rechercher" onclick="doSearch()">
+                <i class="ti ti-search"></i> <span class="libelle">Rechercher</span>
+              </button>
+            </div>
+            <div id="suggestions" class="search-suggestions" style="display:none"></div>
+          </div>
+          <button class="btn-locate" id="btn-locate" onclick="geolocate()">
+            <i class="ti ti-current-location"></i> Utiliser ma position
+          </button>
+        </div>
       </div>
-
-      <div class="search-bar-wrap">
-      <div class="search-bar">
-        <span class="search-bar-icon"><i class="ti ti-map-pin" id="search-icon"></i></span>
-        <input type="text" id="search-input" placeholder="Ville, adresse ou code postal…" onkeydown="handleKey(event)" oninput="onInput()" autocomplete="off" />
-        <button class="search-bar-btn" id="search-btn" onclick="doSearch()">
-          <i class="ti ti-search"></i> Rechercher
-        </button>
-      </div>
-      <div id="suggestions" class="search-suggestions" style="display:none"></div>
-      </div>
-
-      <button class="btn-locate" id="btn-locate" onclick="geolocate()">
-        <i class="ti ti-current-location"></i> Utiliser ma position
-      </button>
+      <img class="hero-lune" src="img/lune.png" width="760" height="820" alt="" />
     </div>
   </section>
 
-  <div class="container">
-    <div class="footer-stats footer-stats-home">
-      <div class="stat"><div class="stat-icon"><i class="ti ti-building-skyscraper"></i></div><div class="stat-content"><div class="stat-number" id="stat-cinemas">2 400+</div><div class="stat-label">Cinémas référencés</div></div></div>
-      <div class="stat"><div class="stat-icon"><i class="ti ti-map-pin"></i></div><div class="stat-content"><div class="stat-number">850+</div><div class="stat-label">Villes couvertes</div></div></div>
-      <div class="stat"><div class="stat-icon"><i class="ti ti-clapperboard"></i></div><div class="stat-content"><div class="stat-number" id="stat-films">—</div><div class="stat-label">Films à l'affiche</div></div></div>
-      <div class="stat"><div class="stat-icon"><i class="ti ti-clock"></i></div><div class="stat-content"><div class="stat-number">Mis à jour</div><div class="stat-label">toutes les heures</div></div></div>
+  <section class="container affiche" id="affiche" hidden>
+    <div class="entete-section">
+      <h2 class="titre-l">À l’affiche en ce moment</h2>
+      <a class="lien-suite" href="nouveautes.html">Toutes les nouveautés <i class="ti ti-chevron-right"></i></a>
     </div>
-  </div>
+    <div class="affiche-grille" id="affiche-grille"></div>
+  </section>
+
+  <section class="container">
+    <div class="semaine nuit">
+      <div class="entete-section">
+        <h2 class="titre-l">Votre semaine de cinéma</h2>
+        <a class="lien-suite" href="agenda.html">Ouvrir mon agenda <i class="ti ti-chevron-right"></i></a>
+      </div>
+      <div class="semaine-jours" id="semaine-jours"></div>
+    </div>
+  </section>
 </main>
 
+<script>GABARIT.pied('index.html');</script>
+
 <script src="js/securite.js?v=1"></script>
+<script src="js/lune.js?v=1"></script>
 <script src="js/config.js?v=9"></script>
 <script src="js/tmdb.js?v=8"></script>
 <script src="js/places.js?v=3"></script>
@@ -146,14 +154,65 @@
   let searchMode = 'lieu';
   let mapsReady = false;
 
-  // Charger le nombre de films en salle pour les stats
-  async function loadStats() {
-    try {
-      const films = await TMDB.getNowPlaying();
-      document.getElementById('stat-films').textContent = (films.length || 20) + '+';
-    } catch(e) {}
+  // Films en salle : une grande fiche, puis six autres. Un clic cherche les cinémas qui passent le film.
+  function lienFilm(f) {
+    return `resultats.html?mode=film&q=${encodeURIComponent(f.title)}`;
   }
-  loadStats();
+
+  function noteFilm(f, taille) {
+    if (!f.vote_average) return '';
+    const note = f.vote_average / 2;
+    return `<span class="note-lune">${luneNoteSVG(note, 5, taille)}${note.toFixed(1).replace('.', ',')}</span>`;
+  }
+
+  async function chargerAffiche() {
+    try {
+      const films = (await TMDB.getNowPlaying()).filter(f => f.poster_path).slice(0, 7);
+      if (!films.length) return;
+      const [une, ...suite] = films;
+      document.getElementById('affiche-grille').innerHTML = `
+        <a class="film-une nuit" href="${escapeHTML(lienFilm(une))}">
+          <img src="${escapeHTML(TMDB.posterUrl(une.poster_path))}" alt="" />
+          <span class="film-une-texte">
+            <span class="genre">${escapeHTML(TMDB.getGenres(une.genre_ids))}</span>
+            <span class="film-une-titre">${escapeHTML(une.title)}</span>
+            <span class="film-une-resume">${escapeHTML(une.overview || '')}</span>
+            ${noteFilm(une, 22)}
+          </span>
+        </a>
+        <div class="films-suite">${suite.map(f => `
+          <a class="film-petit" href="${escapeHTML(lienFilm(f))}">
+            <img src="${escapeHTML(TMDB.posterUrl(f.poster_path, 'w185'))}" alt="" loading="lazy" />
+            <span>
+              <span class="titre">${escapeHTML(f.title)}</span>
+              <span class="genre">${escapeHTML(TMDB.getGenres(f.genre_ids))}</span>
+              ${noteFilm(f, 16)}
+            </span>
+          </a>`).join('')}</div>`;
+      document.getElementById('affiche').hidden = false;
+    } catch(e) { /* films indisponibles : la section reste cachée */ }
+  }
+  chargerAffiche();
+
+  // La semaine reprend l'agenda enregistré sur cet appareil : la lune s'allume les jours de séance.
+  function afficherSemaine() {
+    let agenda = {};
+    try { agenda = JSON.parse(localStorage.getItem('cinepro_agenda')) || {}; } catch { /* agenda illisible */ }
+    const aujourdhui = new Date();
+    const lundi = new Date(aujourdhui);
+    lundi.setDate(aujourdhui.getDate() - ((aujourdhui.getDay() + 6) % 7));
+    document.getElementById('semaine-jours').innerHTML = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map((nom, i) => {
+      const date = new Date(lundi);
+      date.setDate(lundi.getDate() + i);
+      const seances = Array.isArray(agenda[i]) ? agenda[i] : [];
+      return `<div class="semaine-jour ${date.toDateString() === aujourdhui.toDateString() ? 'aujourdhui' : ''}">
+        <span class="jour-nom">${nom} ${date.getDate()}</span>
+        ${luneSVG(seances.length ? 1 : 0, 46)}
+        <span class="seances">${seances.map(s => `${escapeHTML(s.titre)}, ${escapeHTML(s.heure)}`).join('<br>')}</span>
+      </div>`;
+    }).join('');
+  }
+  afficherSemaine();
 
   function setMode(mode) {
     searchMode = mode;
@@ -162,12 +221,14 @@
     const locate = document.getElementById('btn-locate');
     document.getElementById('btn-lieu').classList.toggle('active', mode === 'lieu');
     document.getElementById('btn-film').classList.toggle('active', mode === 'film');
+    document.getElementById('btn-lieu').setAttribute('aria-pressed', mode === 'lieu');
+    document.getElementById('btn-film').setAttribute('aria-pressed', mode === 'film');
     if (mode === 'lieu') {
-      input.placeholder = 'Ville, adresse ou code postal…';
+      input.placeholder = 'Ville, adresse ou code postal';
       icon.className = 'ti ti-map-pin';
       locate.classList.remove('hidden');
     } else {
-      input.placeholder = 'Nom du film…';
+      input.placeholder = 'Titre du film';
       icon.className = 'ti ti-movie';
       locate.classList.add('hidden');
     }
