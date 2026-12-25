@@ -300,6 +300,7 @@
 
 <script src="js/securite.js?v=1"></script>
 <script src="js/seances.js?v=2"></script>
+<script src="js/reservation.js?v=1"></script>
 <script src="js/config.js?v=9"></script>
 <script src="js/tmdb.js?v=8"></script>
 <script src="js/places.js?v=3"></script>
@@ -332,7 +333,6 @@
   function updateRadius(val) { applyRadius(val); }
 
   let nowPlayingFilms = [];
-  let pendingReservation = null;
   let currentCinemaForFilm = null;
 
   document.getElementById('main-search').value = searchQuery;
@@ -1091,6 +1091,9 @@
       }
       const foundDate = d1.date || todayStr;
 
+      const nomsJours = { [todayStr]: "Aujourd'hui", [tomorrowStr]: 'Demain' };
+      const nomJour = nomsJours[foundDate] || jourLisible(foundDate, { weekday: 'short', day: 'numeric', month: 'short' });
+
       const films = d1.seances || [];
       if (!films.length) {
         document.getElementById('cinema-popup-films').innerHTML = backendNoticeHTML('Aucune séance trouvée pour les prochains jours.', allocineSearchUrl(cinema.nom));
@@ -1116,9 +1119,13 @@
           }
         } catch(e) {}
 
-        const boutons = seances => seances.map(s =>
-          `<button class="seance-pill" onclick="openReservation(${argJS(titre)},${argJS(cinema.nom)},${argJS(s.heure)},${argJS(s.lien)},${argJS(s.jour)})">${escapeHTML(s.heure)}${s.version ? ` <span style="font-size:10px;opacity:0.7;">${escapeHTML(s.version)}</span>` : ''}</button>`
-        ).join('');
+        const bouton = h => {
+          const version = h.version ? ` <span style="font-size:10px;opacity:0.7;">${escapeHTML(h.version)}</span>` : '';
+          return `<button class="seance-pill" onclick="openReservation(${argJS(titre)},${argJS(cinema.nom)},${argJS(h.heure)},${argJS(h.lien)},${argJS(h.jour)})">${escapeHTML(h.heure)}${version}</button>`;
+        };
+        const ligneJour = (nom, horaires) => horaires.length
+          ? `<div style="margin-bottom:4px;"><span style="font-size:10px;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.3px;margin-right:6px;">${escapeHTML(nom)}</span><div class="cinema-popup-film-horaires">${horaires.map(bouton).join('')}</div></div>`
+          : '';
 
         const cinemaClic = {id:cinema.id,nom:cinema.nom,adresse:cinema.adresse,location:cinema.location,dist:cinema.dist,ouvert:cinema.ouvert};
         const clickFn = tmdbId
@@ -1129,8 +1136,8 @@
           <div class="cinema-popup-film-poster" style="cursor:pointer;" onclick="${clickFn}">${posterHtml}</div>
           <div class="cinema-popup-film-info">
             <div class="cinema-popup-film-title" style="cursor:pointer;" onclick="${clickFn}">${escapeHTML(titre)}</div>
-            ${seancesToday.length ? `<div style="margin-bottom:4px;"><span style="font-size:10px;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.3px;margin-right:6px;">${foundDate === todayStr ? "Aujourd'hui" : foundDate === tomorrowStr ? "Demain" : new Date(foundDate+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</span><div class="cinema-popup-film-horaires">${boutons(seancesToday)}</div></div>` : ''}
-            ${seancesTomorrow.length ? `<div><span style="font-size:10px;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.3px;margin-right:6px;">Demain</span><div class="cinema-popup-film-horaires">${boutons(seancesTomorrow)}</div></div>` : ''}
+            ${ligneJour(nomJour, seancesToday)}
+            ${ligneJour('Demain', seancesTomorrow)}
             ${!seancesToday.length && !seancesTomorrow.length ? `<span style="font-size:12px;color:var(--gray-400);">Pas de séance trouvée</span>` : ''}
           </div>
         </div>`;
@@ -1161,43 +1168,6 @@
     document.body.style.overflow = 'hidden';
   }
   function closeSynopsisOnBg(e) { if(e.target===document.getElementById('synopsis-overlay')){ document.getElementById('synopsis-overlay').classList.remove('open'); document.body.style.overflow=''; } }
-
-  function openReservation(film, cinema, heure, lien = '', jour = dateLocale()) {
-    pendingReservation = { film, cinema, heure, lien, jour };
-    document.getElementById('resa-film').textContent   = film;
-    document.getElementById('resa-cinema').textContent = cinema;
-    document.getElementById('resa-heure').textContent  = heure;
-    document.getElementById('resa-date').textContent   = new Date(`${jour}T12:00:00`).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-    document.getElementById('resa-overlay').classList.add('open');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeResaOverlay() { document.getElementById('resa-overlay').classList.remove('open'); document.body.style.overflow=''; }
-
-  function confirmReservation() {
-    if(!pendingReservation) return;
-    window.open(lienReservation(pendingReservation),'_blank','noopener');
-    closeResaOverlay();
-    setTimeout(()=>{
-      document.getElementById('retour-film').textContent   = pendingReservation.film;
-      document.getElementById('retour-cinema').textContent = pendingReservation.cinema;
-      document.getElementById('retour-heure').textContent  = pendingReservation.heure;
-      document.getElementById('retour-overlay').classList.add('open');
-      document.body.style.overflow='hidden';
-    }, 800);
-  }
-  function closeRetourOverlay() { document.getElementById('retour-overlay').classList.remove('open'); document.body.style.overflow=''; pendingReservation=null; }
-
-  function addToAgenda() {
-    const btn = document.getElementById('btn-add-agenda');
-    btn.innerHTML='<i class="ti ti-check"></i> Ajouté à votre agenda !';
-    btn.style.cssText='background:var(--green-bg);color:var(--green);border:0.5px solid #c8e6c9;width:100%;justify-content:center;';
-    btn.onclick=null;
-    if(pendingReservation){
-      const billets=JSON.parse(localStorage.getItem('cinepro_billets')||'[]');
-      billets.unshift({...pendingReservation,date:new Date(`${pendingReservation.jour}T12:00:00`).toLocaleDateString('fr-FR')});
-      localStorage.setItem('cinepro_billets',JSON.stringify(billets));
-    }
-  }
 
   function newSearch() {
     const q = document.getElementById('main-search').value.trim();

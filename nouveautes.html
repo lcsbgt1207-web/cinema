@@ -159,13 +159,13 @@
 
 <script src="js/securite.js?v=1"></script>
 <script src="js/seances.js?v=2"></script>
+<script src="js/reservation.js?v=1"></script>
 <script src="js/config.js?v=9"></script>
 <script src="js/tmdb.js?v=8"></script>
 <script src="js/places.js?v=3"></script>
 <script src="js/pagination.js?v=2"></script>
 <script>
   let currentTab = 'now';
-  let pendingReservation = null;
   let nearbyCinemas = [];
   let mapsReady = false;
 
@@ -343,46 +343,6 @@
 
   function closeFilmPopup() { document.getElementById('film-overlay').classList.remove('open'); document.body.style.overflow=''; }
   function closeOnBg(e) { if(e.target===document.getElementById('film-overlay')) closeFilmPopup(); }
-
-  function openReservation(film, cinema, heure, lien = '', jour = dateLocale()) {
-    pendingReservation = { film, cinema, heure, lien, jour };
-    document.getElementById('resa-film').textContent   = film;
-    document.getElementById('resa-cinema').textContent = cinema;
-    document.getElementById('resa-heure').textContent  = heure;
-    document.getElementById('resa-date').textContent   = new Date(`${jour}T12:00:00`).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-    document.getElementById('film-overlay').classList.remove('open');
-    document.getElementById('resa-overlay').classList.add('open');
-  }
-
-  function closeResaOverlay() { document.getElementById('resa-overlay').classList.remove('open'); document.body.style.overflow=''; }
-
-  function confirmReservation() {
-    if(!pendingReservation) return;
-    window.open('https://www.allocine.fr/recherche/?q='+encodeURIComponent(pendingReservation.film),'_blank');
-    closeResaOverlay();
-    setTimeout(()=>{
-      document.getElementById('retour-film').textContent   = pendingReservation.film;
-      document.getElementById('retour-cinema').textContent = pendingReservation.cinema;
-      document.getElementById('retour-heure').textContent  = pendingReservation.heure;
-      document.getElementById('retour-overlay').classList.add('open');
-      document.body.style.overflow = 'hidden';
-    }, 800);
-  }
-
-  function closeRetourOverlay() { document.getElementById('retour-overlay').classList.remove('open'); document.body.style.overflow=''; pendingReservation=null; }
-
-  function addToAgenda() {
-    const btn = document.getElementById('btn-add-agenda');
-    btn.innerHTML='<i class="ti ti-check"></i> Ajouté à votre agenda !';
-    btn.style.cssText='background:var(--green-bg);color:var(--green);border:0.5px solid #c8e6c9;width:100%;justify-content:center;';
-    btn.onclick=null;
-    if(pendingReservation){
-      const billets=JSON.parse(localStorage.getItem('cinepro_billets')||'[]');
-      billets.unshift({...pendingReservation,date:new Date(`${pendingReservation.jour}T12:00:00`).toLocaleDateString('fr-FR')});
-      localStorage.setItem('cinepro_billets',JSON.stringify(billets));
-    }
-  }
-
 
   // ── LOCALISATION & SÉANCES ──────────────────────────────────────
 
