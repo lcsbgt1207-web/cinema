@@ -1079,6 +1079,7 @@ function showRetourPopup() {
   document.getElementById('retour-film').textContent = pendingReservation.film;
   document.getElementById('retour-cinema').textContent = pendingReservation.cinema;
   document.getElementById('retour-heure').textContent = pendingReservation.heure;
+  document.getElementById('retour-date').textContent = new Date().toLocaleDateString('fr-FR');
   overlay.classList.add('open');
   document.body.style.overflow = 'hidden';
 }
