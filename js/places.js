@@ -226,7 +226,11 @@ const PLACES = {
   },
 
   formatDist(km) { return km < 1 ? Math.round(km*1000)+' m' : km.toFixed(1).replace('.',',')+' km'; },
-  getMapsUrl(c) { return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.nom+' '+c.adresse)}&destination_place_id=${c.id}`; },
+  getMapsUrl(c) {
+    // Un cinéma venu de l'API des séances n'a pas d'identifiant Google : le nom et l'adresse suffisent.
+    const lieu = c.id ? `&destination_place_id=${c.id}` : '';
+    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.nom+' '+c.adresse)}${lieu}`;
+  },
   getWazeUrl(c) { return `https://waze.com/ul?ll=${c.location.lat},${c.location.lng}&navigate=yes`; }
 };
 

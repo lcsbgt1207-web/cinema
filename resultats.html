@@ -96,7 +96,7 @@
     .seance-pill:hover { background: var(--black); color: var(--white); border-color: var(--black); }
 
     /* Popup Cinéma */
-    .cinema-popup-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.25s;padding:16px; }
+    .cinema-popup-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:150;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.25s;padding:16px; }
     .cinema-popup-overlay.open { opacity:1;pointer-events:all; }
     .cinema-popup { background:var(--white);border-radius:16px;width:100%;max-width:640px;max-height:88vh;overflow-y:auto;transform:scale(0.95);transition:transform 0.25s cubic-bezier(.32,.72,0,1); }
     .cinema-popup-overlay.open .cinema-popup { transform:scale(1); }
@@ -245,8 +245,8 @@
       <div style="display:flex;align-items:center;gap:12px;font-size:13px;"><i class="ti ti-calendar" style="color:var(--gray-400);"></i><span style="color:var(--gray-500);min-width:70px;">Date</span><span style="font-weight:500;" id="resa-date"></span></div>
     </div>
     <div style="padding:14px 22px;display:flex;flex-direction:column;gap:8px;">
-      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="confirmReservation()"><i class="ti ti-external-link"></i> Réserver sur AlloCiné</button>
-      <p style="font-size:11px;color:var(--gray-400);text-align:center;">Vous serez redirigé vers AlloCiné pour finaliser votre réservation.</p>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="confirmReservation()"><i class="ti ti-external-link"></i> Aller à la réservation</button>
+      <p style="font-size:11px;color:var(--gray-400);text-align:center;">Vous serez redirigé vers le site de réservation pour finaliser votre réservation.</p>
       <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="closeResaOverlay()">Annuler</button>
     </div>
   </div>
@@ -299,10 +299,11 @@
 </div>
 
 <script src="js/securite.js?v=1"></script>
-<script src="js/seances.js?v=1"></script>
-<script src="js/config.js?v=8"></script>
+<script src="js/seances.js?v=2"></script>
+<script src="js/reservation.js?v=1"></script>
+<script src="js/config.js?v=9"></script>
 <script src="js/tmdb.js?v=8"></script>
-<script src="js/places.js?v=2"></script>
+<script src="js/places.js?v=3"></script>
 <script src="js/pagination.js?v=2"></script>
 <script src="js/storage.js?v=3.9.6"></script>
 <script>
@@ -332,7 +333,6 @@
   function updateRadius(val) { applyRadius(val); }
 
   let nowPlayingFilms = [];
-  let pendingReservation = null;
   let currentCinemaForFilm = null;
 
   document.getElementById('main-search').value = searchQuery;
@@ -648,63 +648,26 @@
       }
 
       if (PLACES.userLocation) {
-        const cinemas = await findNearbyCinemasStable(PLACES.userLocation, currentRadius);
-        if (searchId !== activeSearchId) return;
-        if (cinemas.length) {
-          // Chercher les 10 cinémas les plus proches et filtrer ceux qui ont des séances
-          const cinemasPool = cinemas.slice(0, 15);
-          document.getElementById('film-cinemas-list').innerHTML =
-            `<div style="padding:16px 0;font-size:12px;color:var(--gray-400);display:flex;align-items:center;gap:6px;">
-              <i class="ti ti-loader" style="animation:spin 1s linear infinite;"></i>
-              Recherche des cinémas qui passent ce film…
-            </div>`;
-
-          // Chercher les séances pour chaque cinéma, ne garder que ceux qui ont des résultats
-          const cinemasAvecSeances = [];
-          let echecs = 0;
-          let reponses = 0;
-          for (let i = 0; i < cinemasPool.length; i++) {
-            const c = cinemasPool[i];
-            if (searchId !== activeSearchId) return;
-            const seances = await fetchSeancesForCinema(c.nom, film.title, c.location?.lat, c.location?.lng);
-            if (searchId !== activeSearchId) return;
-            if (seances === false) echecs++;
-            else reponses++;
-            if (seances && Object.keys(seances).length > 0) {
-              cinemasAvecSeances.push({ cinema: c, seances });
-            }
-            // Trois échecs sans aucune réponse : le service est en panne, inutile d'interroger tous les cinémas.
-            if (echecs >= 3 && !reponses) break;
-            if (i < cinemasPool.length - 1) await new Promise(res => setTimeout(res, 600));
-          }
-
-          if (echecs && !reponses) {
-            document.getElementById('results-info').innerHTML =
-              `<i class="ti ti-building"></i> Cinémas proches de vous`;
-            document.getElementById('film-cinemas-list').innerHTML = `
-              <div style="padding:16px 0;font-size:13px;color:var(--gray-500);">
-                ${SEANCES_INDISPONIBLES} Vérifiez les horaires auprès de votre cinéma.
-                ${lienAllocineHTML(film.title, 'Voir le film sur AlloCiné →')}
-              </div>
-              ${cinemasPool.map(c => filmCinemaRowHTML(c, lienAllocineHTML(c.nom, 'Voir ce cinéma sur AlloCiné →'))).join('')}`;
-          } else if (!cinemasAvecSeances.length) {
-            document.getElementById('film-cinemas-list').innerHTML = `
-              <div style="padding:16px 0;font-size:13px;color:var(--gray-500);">
-                Aucun cinéma proche ne passe ce film en ce moment.
-                <a href="https://www.allocine.fr/recherche/?q=${encodeURIComponent(film.title)}" target="_blank" style="color:var(--black);font-weight:500;"> Voir sur AlloCiné →</a>
-              </div>`;
-          } else {
-            document.getElementById('results-info').innerHTML =
-              `<i class="ti ti-building"></i> ${cinemasAvecSeances.length} cinéma${cinemasAvecSeances.length > 1 ? 's' : ''} passe${cinemasAvecSeances.length > 1 ? 'nt' : ''} ce film`;
-            document.getElementById('film-cinemas-list').innerHTML = cinemasAvecSeances
-              .map(({ cinema: c, seances }, ci) => filmCinemaRowHTML(c, formatSeancesHTML(seances, film.title, c.nom), ci)).join('');
-          }
-        } else {
-          document.getElementById('film-cinemas-list').innerHTML = `
+        const liste = document.getElementById('film-cinemas-list');
+        liste.innerHTML = `<div style="padding:16px 0;font-size:12px;color:var(--gray-400);display:flex;align-items:center;gap:6px;">
+            <i class="ti ti-loader" style="animation:spin 1s linear infinite;"></i>
+            Recherche des cinémas qui passent ce film…
+          </div>`;
+        try {
+          const trouves = await chargerSeancesFilm(film.id, PLACES.userLocation);
+          if (searchId !== activeSearchId) return;
+          afficherCinemasDuFilm(liste, film, trouves);
+        } catch(e) {
+          console.warn('Séances du film indisponibles :', e);
+          const cinemas = await findNearbyCinemasStable(PLACES.userLocation, currentRadius);
+          if (searchId !== activeSearchId) return;
+          document.getElementById('results-info').innerHTML = `<i class="ti ti-building"></i> Cinémas proches de vous`;
+          liste.innerHTML = `
             <div style="padding:16px 0;font-size:13px;color:var(--gray-500);">
-              Aucun cinéma trouvé proche de votre position. 
-              <a href="https://www.allocine.fr/recherche/?q=${encodeURIComponent(film.title)}" target="_blank" style="color:var(--black);font-weight:500;">Voir sur AlloCiné →</a>
-            </div>`;
+              ${SEANCES_INDISPONIBLES} Vérifiez les horaires auprès de votre cinéma.
+              ${lienAllocineHTML(film.title, 'Voir le film sur AlloCiné →')}
+            </div>
+            ${cinemas.slice(0, 15).map(c => filmCinemaRowHTML(c, lienAllocineHTML(c.nom, 'Voir ce cinéma sur AlloCiné →'))).join('')}`;
         }
       } else {
         document.getElementById('film-cinemas-list').innerHTML = `
@@ -722,6 +685,23 @@
     }
   }
 
+
+  function afficherCinemasDuFilm(liste, film, trouves) {
+    if (!trouves.length) {
+      liste.innerHTML = `
+        <div style="padding:16px 0;font-size:13px;color:var(--gray-500);">
+          Aucune séance trouvée aujourd'hui ou demain à moins de 10 km.
+          ${lienAllocineHTML(film.title, 'Voir sur AlloCiné →')}
+        </div>`;
+      return;
+    }
+    const pluriel = trouves.length > 1;
+    document.getElementById('results-info').innerHTML =
+      `<i class="ti ti-building"></i> ${trouves.length} cinéma${pluriel ? 's passent' : ' passe'} ce film`;
+    liste.innerHTML = trouves
+      .map(({ cinema, seances }, i) => filmCinemaRowHTML(cinema, formatSeancesHTML(seances, film.title, cinema.nom), i))
+      .join('') + CREDIT_SEANCES;
+  }
 
   // Une ligne « cinéma » de la recherche par film : nom, adresse, itinéraire, puis le contenu donné.
   function filmCinemaRowHTML(c, contenuHTML, rang = -1) {
@@ -766,6 +746,7 @@
         if (r.ok) return r;
         lastError = new Error(`Réponse backend invalide (${r.status})`);
         lastError.status = r.status;
+        if (r.status === 503) break;
       } catch(e) {
         lastError = e;
       }
@@ -801,7 +782,7 @@
     container.innerHTML = '<span style="font-size:12px;color:var(--gray-400);padding:4px 0;display:flex;align-items:center;gap:6px;"><i class="ti ti-loader" style="animation:spin 1s linear infinite;"></i> Chargement...</span>';
 
     try {
-      // 1. Trouver l'ID AlloCiné (avec retry)
+      // 1. Trouver l'identifiant du cinéma
       const searchParams = new URLSearchParams({
         name: cinema.nom,
         lat: cinema.location?.lat || '',
@@ -816,12 +797,12 @@
       const searchData = await searchR.json();
       if (searchId !== activeSearchId) return;
       if (!searchData.id) {
-        showBackendNotice(container, SEANCES_INDISPONIBLES, cinema.nom);
+        showBackendNotice(container, CINEMA_NON_COUVERT, cinema.nom);
         return;
       }
 
       // 2. Récupérer les séances (avec retry)
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = dateLocale();
       const s = await fetchWithRetry(`${CINEPRO_API}/seances-auto?id=${searchData.id}&date=${todayStr}&days=3`, 45000, 2);
       if (searchId !== activeSearchId) return;
       if (!s || !s.ok) {
@@ -833,12 +814,12 @@
       const films = data.seances || [];
 
       if (!films.length) {
-        showBackendNotice(container, seancesEnErreur(data) ? SEANCES_INDISPONIBLES : 'Aucune séance trouvée pour les prochains jours.', cinema.nom);
+        showBackendNotice(container, 'Aucune séance trouvée pour les prochains jours.', cinema.nom);
         return;
       }
 
       // 3. Afficher les films avec leurs horaires
-      // On cherche les posters sur TMDB pour chaque film AlloCiné
+      // On cherche les posters sur TMDB pour chaque film
       const filmsHtml = await Promise.all(films.slice(0, 10).map(async f => {
         const titre = f.title || f.name || '';
         // Chercher le poster sur TMDB
@@ -902,117 +883,39 @@
     }
   }
 
-  // ── API CinéProche — Récupération séances AlloCiné ──
+  // ── API CinéProche — séances ──
   const CINEPRO_API = CONFIG.SEANCES_API_BASE_URL;
-  const seancesCache = {};
-
-  const VILLES_COORDS = {
-    'ville-87860':[43.53,5.45],'ville-96943':[44.84,-0.58],'ville-85268':[43.55,7.02],
-    'ville-110514':[45.78,3.09],'ville-91241':[47.32,5.04],'ville-98857':[45.19,5.72],
-    'ville-107951':[50.63,3.06],'ville-113315':[45.75,4.85],'ville-87914':[43.30,5.37],
-    'ville-124868':[43.74,7.42],'ville-97612':[43.61,3.88],'ville-101187':[47.22,-1.55],
-    'ville-85327':[43.71,7.26],'ville-115755':[48.86,2.35],'ville-98024':[48.12,-1.68],
-    'ville-112664':[48.57,7.75],'ville-96373':[43.60,1.44],'ville-98662':[47.39,0.69]
-  };
-  async function findVilleAllocine(lat, lng) {
-    if (!lat || !lng) return 'ville-115755';
-    let best = 'ville-115755', dist = Infinity;
-    for (const [id, [vlat, vlng]] of Object.entries(VILLES_COORDS)) {
-      const d = Math.sqrt((lat-vlat)**2+(lng-vlng)**2);
-      if (d < dist) { dist = d; best = id; }
-    }
-    return best;
-  }
-
   // Normalise un titre pour la comparaison : minuscules, sans accents, sans ponctuation
   function normTitre(t) {
     return (t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
   }
 
   // Renvoie les horaires par jour, null si le film ne passe pas, false si les séances sont indisponibles.
-  async function fetchSeancesForCinema(nomCinema, filmTitre, latCinema, lngCinema) {
-    const cacheKey = nomCinema + '||' + (filmTitre||'');
-    if (seancesCache[cacheKey]) return seancesCache[cacheKey];
+  async function fetchSeancesForCinema(cinema, film) {
     try {
-      // ── NOUVEAU : on utilise /search-cinema avec nom + coordonnées GPS pour trouver l'ID AlloCiné ──
-      const searchParams = new URLSearchParams({
-        name: nomCinema,
-        lat: latCinema || '',
-        lng: lngCinema || ''
-      });
-      const searchR = await fetch(`${CINEPRO_API}/search-cinema?${searchParams}`);
-      if (!searchR.ok) return false;
-      const searchData = await searchR.json();
-      if (!searchData.id) return false;
-      const found = { id: searchData.id, name: searchData.name };
-
-      // Récupérer les séances
-      const todayStr = new Date().toISOString().split('T')[0];
-      const tomorrowStr = new Date(Date.now()+86400000).toISOString().split('T')[0];
-      const s = await fetch(`${CINEPRO_API}/seances?id=${found.id}&date=${todayStr}`);
-      if (!s.ok) return false;
-      const seancesData = await s.json();
-      const result = {};
-
-      // ── CORRECTION : on filtre par titre de film avant d'extraire les horaires ──
-      function extraireHoraires(seances, dateStr, titreCible) {
-        const set = new Set();
-        const titreNorm = normTitre(titreCible);
-        seances?.forEach(film => {
-          // Si un titre cible est fourni, on ne prend que le film correspondant
-          if (titreCible) {
-            const filmNorm = normTitre(film.title || film.name || '');
-            // Correspondance souple : les mots importants du titre cible sont dans le titre du film
-            const mots = titreNorm.split(' ').filter(w => w.length > 2);
-            const correspond = mots.length > 0 && mots.filter(w => filmNorm.includes(w)).length >= Math.ceil(mots.length * 0.6);
-            if (!correspond) return; // ← on ignore les autres films
-          }
-          film.showtimes?.forEach(sh => {
-            if (!sh.startsAt || !sh.startsAt.startsWith(dateStr)) return;
-            const h = new Date(sh.startsAt);
-            const heure = h.getHours();
-            if (heure < 9 || heure > 23) return;
-            const vMap = {'DUBBED':'VF','ORIGINAL':'VO','SUBTITLED':'VOST','LOCAL':'VOSTFR','ORIGINAL_SUBTITLED':'VOST','SUBTITLED_LOCAL':'VOSTFR'};
-            const vRaw = (sh.diffusionVersion||sh.version||'').toUpperCase();
-            const v = vMap[vRaw] || vRaw;
-            const label = h.getHours().toString().padStart(2,'0')+'h'+h.getMinutes().toString().padStart(2,'0') + (v ? ' '+v : '');
-            set.add(label);
-          });
-        });
-        return [...set].sort().slice(0,8);
+      const params = new URLSearchParams({ name: cinema.nom, lat: cinema.location?.lat || '', lng: cinema.location?.lng || '' });
+      const recherche = await fetch(`${CINEPRO_API}/search-cinema?${params}`);
+      if (!recherche.ok) return false;
+      const { id } = await recherche.json();
+      if (!id) return false;
+      const showtimes = [];
+      for (const decalage of [0, 1]) {
+        const reponse = await fetch(`${CINEPRO_API}/seances?id=${encodeURIComponent(id)}&date=${dateLocale(decalage)}`);
+        if (!reponse.ok) return false;
+        const { seances = [] } = await reponse.json();
+        showtimes.push(...seances.filter(f => estLeFilm(f, film)).flatMap(f => f.showtimes || []));
       }
-
-      const h1 = extraireHoraires(seancesData.seances, todayStr, filmTitre);
-      if (h1.length) result["Aujourd'hui"] = h1;
-      try {
-        const s2 = await fetch(`${CINEPRO_API}/seances?id=${found.id}&date=${tomorrowStr}`);
-        if (s2.ok) {
-          const d2 = await s2.json();
-          const h2 = extraireHoraires(d2.seances, tomorrowStr, filmTitre);
-          if (h2.length) result['Demain'] = h2;
-        }
-      } catch(e) {}
-      // Si rien trouvé sur aujourd'hui+demain, chercher après-demain
-      if (!Object.keys(result).length) {
-        try {
-          const afterTomorrowStr = new Date(Date.now()+172800000).toISOString().split('T')[0];
-          const s3 = await fetch(`${CINEPRO_API}/seances?id=${found.id}&date=${afterTomorrowStr}`);
-          if (s3.ok) {
-            const d3 = await s3.json();
-            const h3 = extraireHoraires(d3.seances, afterTomorrowStr, filmTitre);
-            if (h3.length) {
-              const opts = {weekday:'long',day:'numeric',month:'long'};
-              result[new Date(afterTomorrowStr).toLocaleDateString('fr-FR', opts)] = h3;
-            }
-          }
-        } catch(e) {}
-      }
-      seancesCache[cacheKey] = Object.keys(result).length ? result : null;
-      return seancesCache[cacheKey];
+      const jours = horairesProches(showtimes);
+      return Object.keys(jours).length ? jours : null;
     } catch(e) {
       console.warn('Erreur séances:', e);
       return false;
     }
+  }
+
+  function estLeFilm(seance, film) {
+    if (seance.tmdbId) return Number(seance.tmdbId) === Number(film.id);
+    return [film.title, film.original_title].some(titre => normTitre(titre) === normTitre(seance.title));
   }
 
   function formatSeancesHTML(seances, filmTitle, cinemaName, fallback=true) {
@@ -1024,7 +927,7 @@
       <div class="seances-day-row">
         <span class="seances-day-label">${escapeHTML(jour)}</span>
         <div class="seances-pills">
-          ${horaires.map(h => `<button class="seance-pill" onclick="openReservation(${argJS(filmTitle||'')},${argJS(cinemaName)},${argJS(h)})">${escapeHTML(h)}</button>`).join('')}
+          ${horaires.map(h => `<button class="seance-pill" onclick="openReservation(${argJS(filmTitle||'')},${argJS(cinemaName)},${argJS(h.label)},${argJS(h.lien)},${argJS(h.jour)})">${escapeHTML(h.label)}</button>`).join('')}
         </div>
       </div>`).join('');
   }
@@ -1102,18 +1005,18 @@
         <button class="popup-close-btn" onclick="closeFilmPopup()">Fermer</button>`;
       // Charger les vraies séances en async
       if (cinema) {
-        fetchSeancesForCinema(cinema.nom, film.title, cinema.location?.lat, cinema.location?.lng).then(seances => {
+        fetchSeancesForCinema(cinema, film).then(seances => {
           const panel = document.getElementById('popup-seances-panel');
           if (panel) {
             const html = Object.entries(seances || {}).map(([jour,horaires]) => `
               <div class="seances-day">
                 <div class="day-label">${escapeHTML(jour)}</div>
                 <div class="horaires">
-                  ${horaires.map(h => `<button class="horaire-btn" onclick="openReservation(${argJS(film.title)},${argJS(cinema.nom)},${argJS(h)})">${escapeHTML(h)}</button>`).join('')}
+                  ${horaires.map(h => `<button class="horaire-btn" onclick="openReservation(${argJS(film.title)},${argJS(cinema.nom)},${argJS(h.label)},${argJS(h.lien)},${argJS(h.jour)})">${escapeHTML(h.label)}</button>`).join('')}
                 </div>
               </div>`).join('');
             const message = seances === false ? SEANCES_INDISPONIBLES : 'Aucune séance trouvée pour ce film dans ce cinéma.';
-            panel.innerHTML = html || backendNoticeHTML(message, allocineSearchUrl(cinema.nom));
+            panel.innerHTML = html ? html + CREDIT_SEANCES : backendNoticeHTML(message, allocineSearchUrl(cinema.nom));
           }
         });
       }
@@ -1171,12 +1074,12 @@
       const searchData = await searchR.json();
 
       if (!searchData.id) {
-        popupFilmsEl.innerHTML = backendNoticeHTML(SEANCES_INDISPONIBLES, allocineSearchUrl(cinema.nom));
+        popupFilmsEl.innerHTML = backendNoticeHTML(CINEMA_NON_COUVERT, allocineSearchUrl(cinema.nom));
         return;
       }
 
-      const todayStr = new Date().toISOString().split('T')[0];
-      const tomorrowStr = new Date(Date.now()+86400000).toISOString().split('T')[0];
+      const todayStr = dateLocale();
+      const tomorrowStr = dateLocale(1);
       const r1 = await fetchWithRetry(`${CINEPRO_API}/seances-auto?id=${searchData.id}&date=${todayStr}&days=3`, 45000, 2);
       const d1 = await r1.json();
       let d2 = { seances: [] };
@@ -1188,43 +1091,21 @@
       }
       const foundDate = d1.date || todayStr;
 
+      const nomsJours = { [todayStr]: "Aujourd'hui", [tomorrowStr]: 'Demain' };
+      const nomJour = nomsJours[foundDate] || jourLisible(foundDate, { weekday: 'short', day: 'numeric', month: 'short' });
+
       const films = d1.seances || [];
       if (!films.length) {
-        document.getElementById('cinema-popup-films').innerHTML = backendNoticeHTML(seancesEnErreur(d1) ? SEANCES_INDISPONIBLES : 'Aucune séance trouvée pour les prochains jours.', allocineSearchUrl(cinema.nom));
+        document.getElementById('cinema-popup-films').innerHTML = backendNoticeHTML('Aucune séance trouvée pour les prochains jours.', allocineSearchUrl(cinema.nom));
         return;
       }
 
       // Construire les films avec posters + horaires aujourd'hui et demain
       const filmsHtml = await Promise.all(films.slice(0,10).map(async f => {
         const titre = f.title || f.name || '';
-        // Map version AlloCiné → label lisible
-        const vMap = { 'DUBBED':'VF','ORIGINAL':'VO','SUBTITLED':'VOST','LOCAL':'VOSTFR','ORIGINAL_SUBTITLED':'VOST','SUBTITLED_LOCAL':'VOSTFR' };
-        function fmtSeance(s) {
-          const h = new Date(s.startsAt);
-          const heure = h.getHours().toString().padStart(2,'0')+'h'+h.getMinutes().toString().padStart(2,'0');
-          const vRaw = (s.diffusionVersion||s.version||'').toUpperCase();
-          const v = vMap[vRaw] || vRaw;
-          return { heure, version: v, key: heure+'_'+v };
-        }
-
-        // Horaires depuis la date trouvee automatiquement
-        const seancesToday = (f.showtimes||[])
-          .filter(s => s.startsAt?.startsWith(foundDate))
-          .map(fmtSeance)
-          .filter((s,i,a) => a.findIndex(x=>x.key===s.key)===i)
-          .sort((a,b)=>a.heure.localeCompare(b.heure)).slice(0,8);
-
-        // Horaires demain depuis d2
-        const filmDemain = (d2.seances||[]).find(fd => normTitre(fd.title||fd.name||'') === normTitre(titre));
-        const seancesTomorrow = (filmDemain?.showtimes||[])
-          .filter(s => s.startsAt?.startsWith(tomorrowStr))
-          .map(fmtSeance)
-          .filter((s,i,a) => a.findIndex(x=>x.key===s.key)===i)
-          .sort((a,b)=>a.heure.localeCompare(b.heure)).slice(0,8);
-        
-        // Compat ancienne variable
-        const hToday = seancesToday.map(s=>s.heure);
-        const hTomorrow = seancesTomorrow.map(s=>s.heure);
+        const filmDemain = (d2.seances||[]).find(fd => normTitre(fd.title||'') === normTitre(titre));
+        const seancesToday = horairesDuJour(f.showtimes, foundDate).slice(0,8);
+        const seancesTomorrow = foundDate === tomorrowStr ? [] : horairesDuJour(filmDemain?.showtimes, tomorrowStr).slice(0,8);
 
         // Poster TMDB
         let posterHtml = `<i class="ti ti-photo" style="font-size:20px;color:var(--gray-300);margin:auto;display:flex;"></i>`;
@@ -1238,12 +1119,13 @@
           }
         } catch(e) {}
 
-        const horairesBtnToday = seancesToday.map(s =>
-          `<button class="seance-pill" onclick="openReservation(${argJS(titre)},${argJS(cinema.nom)},${argJS(s.heure)})">${escapeHTML(s.heure)}${s.version ? ` <span style="font-size:10px;opacity:0.7;">${escapeHTML(s.version)}</span>` : ''}</button>`
-        ).join('');
-        const horairesBtnTomorrow = seancesTomorrow.map(s =>
-          `<button class="seance-pill" onclick="openReservation(${argJS(titre)},${argJS(cinema.nom)},${argJS(s.heure)})">${escapeHTML(s.heure)}${s.version ? ` <span style="font-size:10px;opacity:0.7;">${escapeHTML(s.version)}</span>` : ''}</button>`
-        ).join('');
+        const bouton = h => {
+          const version = h.version ? ` <span style="font-size:10px;opacity:0.7;">${escapeHTML(h.version)}</span>` : '';
+          return `<button class="seance-pill" onclick="openReservation(${argJS(titre)},${argJS(cinema.nom)},${argJS(h.heure)},${argJS(h.lien)},${argJS(h.jour)})">${escapeHTML(h.heure)}${version}</button>`;
+        };
+        const ligneJour = (nom, horaires) => horaires.length
+          ? `<div style="margin-bottom:4px;"><span style="font-size:10px;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.3px;margin-right:6px;">${escapeHTML(nom)}</span><div class="cinema-popup-film-horaires">${horaires.map(bouton).join('')}</div></div>`
+          : '';
 
         const cinemaClic = {id:cinema.id,nom:cinema.nom,adresse:cinema.adresse,location:cinema.location,dist:cinema.dist,ouvert:cinema.ouvert};
         const clickFn = tmdbId
@@ -1254,14 +1136,14 @@
           <div class="cinema-popup-film-poster" style="cursor:pointer;" onclick="${clickFn}">${posterHtml}</div>
           <div class="cinema-popup-film-info">
             <div class="cinema-popup-film-title" style="cursor:pointer;" onclick="${clickFn}">${escapeHTML(titre)}</div>
-            ${hToday.length ? `<div style="margin-bottom:4px;"><span style="font-size:10px;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.3px;margin-right:6px;">${foundDate === todayStr ? "Aujourd'hui" : foundDate === tomorrowStr ? "Demain" : new Date(foundDate+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</span><div class="cinema-popup-film-horaires">${horairesBtnToday}</div></div>` : ''}
-            ${hTomorrow.length ? `<div><span style="font-size:10px;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.3px;margin-right:6px;">Demain</span><div class="cinema-popup-film-horaires">${horairesBtnTomorrow}</div></div>` : ''}
-            ${!hToday.length && !hTomorrow.length ? `<span style="font-size:12px;color:var(--gray-400);">Pas de séance trouvée</span>` : ''}
+            ${ligneJour(nomJour, seancesToday)}
+            ${ligneJour('Demain', seancesTomorrow)}
+            ${!seancesToday.length && !seancesTomorrow.length ? `<span style="font-size:12px;color:var(--gray-400);">Pas de séance trouvée</span>` : ''}
           </div>
         </div>`;
       }));
 
-      document.getElementById('cinema-popup-films').innerHTML = filmsHtml.join('');
+      document.getElementById('cinema-popup-films').innerHTML = filmsHtml.join('') + CREDIT_SEANCES;
     } catch(e) {
       const popupFilmsEl = document.getElementById('cinema-popup-films');
       if (popupFilmsEl) popupFilmsEl.innerHTML = backendNoticeHTML(SEANCES_INDISPONIBLES, allocineSearchUrl(cinema?.nom || ''));
@@ -1286,43 +1168,6 @@
     document.body.style.overflow = 'hidden';
   }
   function closeSynopsisOnBg(e) { if(e.target===document.getElementById('synopsis-overlay')){ document.getElementById('synopsis-overlay').classList.remove('open'); document.body.style.overflow=''; } }
-
-  function openReservation(film, cinema, heure) {
-    pendingReservation = { film, cinema, heure };
-    document.getElementById('resa-film').textContent   = film;
-    document.getElementById('resa-cinema').textContent = cinema;
-    document.getElementById('resa-heure').textContent  = heure;
-    document.getElementById('resa-date').textContent   = new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-    document.getElementById('resa-overlay').classList.add('open');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeResaOverlay() { document.getElementById('resa-overlay').classList.remove('open'); document.body.style.overflow=''; }
-
-  function confirmReservation() {
-    if(!pendingReservation) return;
-    window.open('https://www.allocine.fr/recherche/?q='+encodeURIComponent(pendingReservation.film),'_blank');
-    closeResaOverlay();
-    setTimeout(()=>{
-      document.getElementById('retour-film').textContent   = pendingReservation.film;
-      document.getElementById('retour-cinema').textContent = pendingReservation.cinema;
-      document.getElementById('retour-heure').textContent  = pendingReservation.heure;
-      document.getElementById('retour-overlay').classList.add('open');
-      document.body.style.overflow='hidden';
-    }, 800);
-  }
-  function closeRetourOverlay() { document.getElementById('retour-overlay').classList.remove('open'); document.body.style.overflow=''; pendingReservation=null; }
-
-  function addToAgenda() {
-    const btn = document.getElementById('btn-add-agenda');
-    btn.innerHTML='<i class="ti ti-check"></i> Ajouté à votre agenda !';
-    btn.style.cssText='background:var(--green-bg);color:var(--green);border:0.5px solid #c8e6c9;width:100%;justify-content:center;';
-    btn.onclick=null;
-    if(pendingReservation){
-      const billets=JSON.parse(localStorage.getItem('cinepro_billets')||'[]');
-      billets.unshift({...pendingReservation,date:new Date().toLocaleDateString('fr-FR')});
-      localStorage.setItem('cinepro_billets',JSON.stringify(billets));
-    }
-  }
 
   function newSearch() {
     const q = document.getElementById('main-search').value.trim();
