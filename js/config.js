@@ -18,14 +18,10 @@ const CONFIG = {
   BACKEND_BASE_URL: '',
   SEANCES_API_BASE_URL: '',
 
-  // ZIP 4.9 : paramètres Catalogue à venir.
-  CATALOGUE_LOOKAHEAD_DAYS: 21,
-  CATALOGUE_MAX_CINEMAS: {
-    tiny: 16,
-    small: 24,
-    medium: 48,
-    large: 80
-  }
+  // Le catalogue lit le programme des 5 cinémas les plus proches : la source gratuite est limitée
+  // à 100 demandes par semaine.
+  CATALOGUE_LOOKAHEAD_DAYS: 7,
+  CATALOGUE_MAX_CINEMAS: { tiny: 5, small: 5, medium: 5, large: 5 }
 };
 
 // TMDB passe par notre backend, qui ajoute la clé : elle n'est jamais envoyée au navigateur.
